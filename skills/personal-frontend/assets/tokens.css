@@ -1,0 +1,80 @@
+/* Personal Frontend: black/red Neon default; reuse existing project tokens when present. */
+:root {
+  color-scheme: dark;
+  --pf-ground: #03050a;
+  --pf-surface: #080d17;
+  --pf-raised: #0d1524;
+  --pf-active: #2b1421;
+  --pf-border: #58232f;
+  --pf-rule: #271b25;
+  --pf-control: #aa6573;
+  --pf-text: #e9f2ff;
+  --pf-muted: #8ea0bd;
+  --pf-primary: #e63946;
+  --pf-on-primary: #03050a;
+  --pf-accent: #e63946;
+  --pf-accent-soft: #2b1421;
+  --pf-positive: #86efac;
+  --pf-positive-bg: #102b22;
+  --pf-negative: #ffb4a9;
+  --pf-negative-bg: #38181e;
+  --pf-warning: #fcd34d;
+  --pf-warning-bg: #302411;
+  --pf-focus: #f3a3aa;
+  --pf-track: #1d293d;
+  --pf-glow: 0 0 18px #e639461f;
+  --pf-grid-line: #e6394614;
+  --pf-duration-feedback: 160ms;
+  --pf-duration-enter: 400ms;
+  --pf-font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --pf-title: 26px;
+  --pf-number: 36px;
+  --pf-body: 14px;
+  --pf-small: 12px;
+  --pf-radius-panel: 6px;
+  --pf-radius-control: 4px;
+  --pf-gap: 16px;
+  --pf-panel-pad: 24px;
+  --pf-page-pad: 36px;
+}
+
+/* Explicit light variant when the task calls for it; no automatic theme switch. */
+[data-pf-theme="light"] {
+  color-scheme: light;
+  --pf-ground: #f4f4f6;
+  --pf-surface: #ffffff;
+  --pf-raised: #ffffff;
+  --pf-active: #fce8ec;
+  --pf-border: #dcb5bc;
+  --pf-rule: #ede1e4;
+  --pf-control: #9f5263;
+  --pf-text: #111722;
+  --pf-muted: #526078;
+  --pf-primary: #be2137;
+  --pf-on-primary: #ffffff;
+  --pf-accent: #be2137;
+  --pf-accent-soft: #fce8ec;
+  --pf-positive: #216a48;
+  --pf-positive-bg: #e8f2eb;
+  --pf-negative: #a71f30;
+  --pf-negative-bg: #fdecea;
+  --pf-warning: #865817;
+  --pf-warning-bg: #fff6df;
+  --pf-focus: #be2137;
+  --pf-track: #e5dce2;
+  --pf-glow: 0 0 16px #be21371a;
+  --pf-grid-line: #be213712;
+}
+
+.pf-num { font-variant-numeric: tabular-nums; }
+.pf-panel { background: var(--pf-surface); border: 1px solid var(--pf-border); border-radius: var(--pf-radius-panel); padding: var(--pf-panel-pad); box-shadow: var(--pf-glow); }
+.pf-focusable:focus-visible { outline: 2px solid var(--pf-focus); outline-offset: 3px; }
+
+@media (max-width: 680px) {
+  :root { --pf-page-pad: 18px; --pf-panel-pad: 20px; }
+}
+
+/* Apply only to animations explicitly authored for this baseline. */
+@media (prefers-reduced-motion: reduce) {
+  .pf-motion { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

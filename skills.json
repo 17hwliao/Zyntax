@@ -1,0 +1,22 @@
+{
+  "name": "Zyntax",
+  "schemaVersion": 1,
+  "skills": [
+    {
+      "name": "frontend-core",
+      "displayName": "前端工程核心",
+      "path": "skills/frontend-core",
+      "version": "1.0.0",
+      "license": "GPL-3.0-only",
+      "role": "engineering"
+    },
+    {
+      "name": "personal-frontend",
+      "displayName": "个人前端视觉 · 黑红 Neon",
+      "path": "skills/personal-frontend",
+      "version": "2.0.0",
+      "license": "GPL-3.0-only",
+      "role": "visual"
+    }
+  ]
+}

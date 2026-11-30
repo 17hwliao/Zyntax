@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Zyntax</title>
+  <desc id="desc">A red geometric Z inside a light technical frame.</desc>
+  <defs>
+    <linearGradient id="background" x1="24" y1="16" x2="232" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbf8f3"/>
+      <stop offset="0.58" stop-color="#f4eee7"/>
+      <stop offset="1" stop-color="#f7e9e7"/>
+    </linearGradient>
+    <radialGradient id="ember" cx="50%" cy="46%" r="58%">
+      <stop offset="0" stop-color="#e63946" stop-opacity="0.16"/>
+      <stop offset="0.52" stop-color="#e63946" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#e63946" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="68" y1="62" x2="188" y2="194" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ee4352"/>
+      <stop offset="0.52" stop-color="#d92f40"/>
+      <stop offset="1" stop-color="#a51d2d"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#8b1e2a" stroke-opacity="0.08"/>
+    </pattern>
+    <clipPath id="frame">
+      <path d="M18 8H238L248 18V238L238 248H18L8 238V18Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="256" height="256" fill="url(#background)"/>
+  <g clip-path="url(#frame)">
+    <rect width="256" height="256" fill="url(#grid)"/>
+    <rect width="256" height="256" fill="url(#ember)"/>
+    <path d="M68 62H188V91L122 163H188V194H68V165L134 93H68V62Z" fill="#c82435" opacity="0.11" transform="translate(0 5)"/>
+    <path d="M68 62H188V91L122 163H188V194H68V165L134 93H68V62Z" fill="url(#mark)"/>
+    <path d="M78 72H178M78 184H178" fill="none" stroke="#ffb2b9" stroke-opacity="0.36" stroke-width="2"/>
+    <path d="M145 101L100 148" fill="none" stroke="#f7f0ea" stroke-opacity="0.28" stroke-width="2"/>
+    <path d="M44 32H74M32 44V74M182 224H212M224 182V212" fill="none" stroke="#a51d2d" stroke-opacity="0.58" stroke-width="2"/>
+    <rect x="54" y="54" width="5" height="5" fill="#d92f40"/>
+    <rect x="197" y="197" width="5" height="5" fill="#d92f40"/>
+  </g>
+  <path d="M18 8H238L248 18V238L238 248H18L8 238V18Z" fill="none" stroke="#9e1c2b" stroke-opacity="0.62" stroke-width="2"/>
+  <path d="M8 48V18L18 8H48M208 8H238L248 18V48M248 208V238L238 248H208M48 248H18L8 238V208" fill="none" stroke="#c82435" stroke-width="3"/>
+</svg>

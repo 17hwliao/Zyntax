@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN" data-pf-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2303050a'/%3E%3Cpath d='M8 25V7l16 18V7' fill='none' stroke='%23e63946' stroke-width='2'/%3E%3C/svg%3E">
+  <!-- Static baseline only. Production must set CSP and frame-ancestors via HTTP headers. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'">
+  <title>Personal Frontend · Neon Starter</title>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="./starter.css">
+  <script src="./starter.js" defer></script>
+</head>
+<body>
+  <a class="pf-skip" href="#main">跳到主要内容</a>
+  <div class="pf-grid-bg" aria-hidden="true"></div>
+
+  <div class="pf-shell">
+    <aside class="pf-sidebar" id="sidebar" aria-label="主导航">
+      <a class="pf-brand" href="#overview" aria-label="Neon Starter 概览">
+        <span class="pf-brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M7 25V7l18 18V7"/>
+            <path d="M4 4h5M23 4h5M4 28h5M23 28h5"/>
+          </svg>
+        </span>
+        <span class="pf-brand__word">NEON<span>/SYS</span></span>
+      </a>
+
+      <nav class="pf-nav" aria-label="工作区">
+        <p class="pf-nav__label">Workspace</p>
+        <a class="pf-nav-item is-active" href="#overview" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Overview</span>
+        </a>
+        <a class="pf-nav-item" href="#runs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 3 3-3 3"/></svg>
+          <span>Runs</span>
+          <span class="pf-nav__count">4</span>
+        </a>
+        <a class="pf-nav-item" href="#signals">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-4M22 18V3"/></svg>
+          <span>Signals</span>
+        </a>
+        <a class="pf-nav-item" href="#components">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+          <span>Components</span>
+        </a>
+        <p class="pf-nav__label">Control</p>
+        <a class="pf-nav-item" href="#security">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Security</span>
+        </a>
+        <a class="pf-nav-item" href="#states">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>States</span>
+        </a>
+      </nav>
+
+      <div class="pf-sidebar__foot">
+        <div class="pf-identity">
+          <span class="pf-avatar" aria-hidden="true">N</span>
+          <span class="pf-identity__copy">
+            <strong>Nova</strong>
+            <small>Personal workspace</small>
+          </span>
+        </div>
+        <span class="pf-local">LOCAL DEMO</span>
+      </div>
+    </aside>
+
+    <div class="pf-scrim" id="scrim" hidden></div>
+
+    <main class="pf-main" id="main">
+      <header class="pf-topbar">
+        <div class="pf-topbar__left">
+          <button class="pf-icon-button pf-menu-button" id="menu-toggle" type="button" aria-label="打开导航" aria-controls="sidebar" aria-expanded="false" data-no-sound>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <span class="pf-crumb">Personal / <strong>Starter</strong></span>
+        </div>
+        <div class="pf-topbar__actions">
+          <button class="pf-icon-button" id="sound-toggle" type="button" aria-label="关闭按钮声音" aria-pressed="true" data-no-sound>
+            <svg class="pf-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h4l5 4V6l-5 4H5Z"/><path d="M17 9c1.2 1.5 1.2 4.5 0 6"/></svg>
+            <svg class="pf-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h4l5 4V6l-5 4H5Z"/><path d="m17 9 4 6M21 9l-4 6"/></svg>
+          </button>
+          <a class="pf-button pf-button--ghost pf-button--compact" href="#security">Security baseline</a>
+          <button class="pf-button pf-button--primary" id="open-dialog" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            New run
+          </button>
+        </div>
+      </header>
+
+      <div class="pf-content">
+        <section class="pf-page-head" id="overview" aria-labelledby="page-title">
+          <div>
+            <p class="pf-kicker">Neon Control / 2026.11</p>
+            <h1 id="page-title">把重要的事，放进取景框。</h1>
+            <p class="pf-subtitle">这是个人视觉模板的当前 starter。数据与操作均为演示，不连接服务。</p>
+          </div>
+          <div class="pf-page-head__meta">
+            <span class="pf-badge pf-badge--ok"><i aria-hidden="true"></i>Visual baseline</span>
+            <span class="pf-muted">dark / red / pixel grid</span>
+          </div>
+        </section>
+
+        <section class="pf-stats" aria-label="示例指标">
+          <article class="pf-card pf-stat">
+            <p class="pf-stat__label">Active runs</p>
+            <strong class="pf-stat__value pf-num">04</strong>
+            <p class="pf-stat__meta"><span class="pf-badge pf-badge--ok">+2</span> sample window</p>
+          </article>
+          <article class="pf-card pf-stat">
+            <p class="pf-stat__label">Success rate</p>
+            <strong class="pf-stat__value pf-num">98.6<span>%</span></strong>
+            <p class="pf-stat__meta">last 24h · sample</p>
+          </article>
+          <article class="pf-card pf-stat pf-stat--alert">
+            <p class="pf-stat__label">Open signals</p>
+            <strong class="pf-stat__value pf-num">02</strong>
+            <p class="pf-stat__meta"><span class="pf-badge pf-badge--warn">review</span> not live data</p>
+          </article>
+          <article class="pf-card pf-stat">
+            <p class="pf-stat__label">p95 latency</p>
+            <strong class="pf-stat__value pf-num">142<span>ms</span></strong>
+            <p class="pf-stat__meta">local sample</p>
+          </article>
+        </section>
+
+        <section class="pf-bento" aria-label="工作区内容">
+          <article class="pf-card pf-card--wide" id="runs" aria-labelledby="runs-title">
+            <div class="pf-card__head">
+              <div>
+                <p class="pf-kicker">Queue / 04</p>
+                <h2 id="runs-title">Active runs</h2>
+              </div>
+              <span class="pf-badge">sample data</span>
+            </div>
+
+            <div class="pf-toolbar">
+              <label class="pf-search">
+                <span class="pf-sr-only">搜索运行</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+                <input class="pf-input" id="run-search" type="search" placeholder="Search runs" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="pf-inline-field">
+                <span class="pf-sr-only">筛选状态</span>
+                <select class="pf-select" id="status-filter">
+                  <option value="all">All states</option>
+                  <option value="running">Running</option>
+                  <option value="success">Success</option>
+                  <option value="warning">Warning</option>
+                  <option value="failed">Failed</option>
+                </select>
+              </label>
+              <span class="pf-toolbar__count" id="runs-count">4 shown</span>
+            </div>
+
+            <div class="pf-table-wrap">
+              <table class="pf-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Run</th>
+                    <th scope="col">State</th>
+                    <th scope="col">Started</th>
+                    <th scope="col">Owner</th>
+                    <th scope="col"><span class="pf-sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="runs-body">
+                  <tr data-status="running">
+                    <td><strong>NEON-1042</strong><span>Atlas sync</span></td>
+                    <td><span class="pf-badge pf-badge--ok"><i aria-hidden="true"></i>running</span></td>
+                    <td class="pf-num">12:42</td>
+                    <td>ops</td>
+                    <td><button class="pf-button pf-button--ghost pf-button--compact" type="button" aria-label="查看 NEON-1042" data-toast="演示操作：查看 NEON-1042，未连接服务。">Inspect</button></td>
+                  </tr>
+                  <tr data-status="warning">
+                    <td><strong>NEON-1041</strong><span>Token audit</span></td>
+                    <td><span class="pf-badge pf-badge--warn"><i aria-hidden="true"></i>warning</span></td>
+                    <td class="pf-num">03:18</td>
+                    <td>security</td>
+                    <td><button class="pf-button pf-button--ghost pf-button--compact" type="button" aria-label="查看 NEON-1041" data-toast="演示操作：查看 NEON-1041，未连接服务。">Inspect</button></td>
+                  </tr>
+                  <tr data-status="success">
+                    <td><strong>NEON-1039</strong><span>Docs deploy</span></td>
+                    <td><span class="pf-badge pf-badge--ok"><i aria-hidden="true"></i>success</span></td>
+                    <td class="pf-num">00:54</td>
+                    <td>release</td>
+                    <td><button class="pf-button pf-button--ghost pf-button--compact" type="button" aria-label="查看 NEON-1039" data-toast="演示操作：查看 NEON-1039，未连接服务。">Inspect</button></td>
+                  </tr>
+                  <tr data-status="failed">
+                    <td><strong>NEON-1038</strong><span>Sandbox probe</span></td>
+                    <td><span class="pf-badge pf-badge--danger"><i aria-hidden="true"></i>failed</span></td>
+                    <td class="pf-num">00:12</td>
+                    <td>lab</td>
+                    <td><button class="pf-button pf-button--ghost pf-button--compact" type="button" aria-label="查看 NEON-1038" data-toast="演示操作：查看 NEON-1038，未连接服务。">Inspect</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="pf-empty" id="runs-empty" hidden>
+                <span class="pf-empty__mark" aria-hidden="true">∅</span>
+                <strong>No runs in this view</strong>
+                <p>调整搜索或状态筛选。这里没有伪造的结果。</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="pf-card" id="signals" aria-labelledby="signals-title">
+            <div class="pf-card__head">
+              <div>
+                <p class="pf-kicker">Signal / 02</p>
+                <h2 id="signals-title">Error budget</h2>
+              </div>
+              <span class="pf-badge pf-badge--warn">watch</span>
+            </div>
+            <p class="pf-subtitle">示例比例，不是生产监控数据。</p>
+            <div class="pf-meter" role="img" aria-label="示例错误预算已使用 28%">
+              <span class="pf-meter__bar"></span>
+            </div>
+            <div class="pf-meter__legend">
+              <span>72% remaining</span>
+              <strong>28% used</strong>
+            </div>
+            <div class="pf-signal-list">
+              <div><span>Request identity</span><strong>required</strong></div>
+              <div><span>Stale response guard</span><strong>required</strong></div>
+              <div><span>Write idempotency</span><strong>server</strong></div>
+            </div>
+          </article>
+
+          <article class="pf-card pf-card--security" id="security" aria-labelledby="security-title">
+            <div class="pf-card__head">
+              <div>
+                <p class="pf-kicker">Guardrails</p>
+                <h2 id="security-title">Security baseline</h2>
+              </div>
+              <span class="pf-badge pf-badge--ok"><i aria-hidden="true"></i>on</span>
+            </div>
+            <ul class="pf-check-list">
+              <li><span aria-hidden="true">✓</span>External CSS/JS, no inline handlers</li>
+              <li><span aria-hidden="true">✓</span>Dynamic text only, no raw HTML</li>
+              <li><span aria-hidden="true">✓</span>No session token in storage</li>
+              <li><span aria-hidden="true">✓</span>Links use explicit protocols</li>
+              <li><span aria-hidden="true">✓</span>Demo actions never claim save</li>
+            </ul>
+            <p class="pf-help">生产环境的 CSP、frame-ancestors、CSRF 与服务端权限仍需在部署层配置。</p>
+          </article>
+
+          <article class="pf-card pf-card--wide" id="create" aria-labelledby="create-title">
+            <div class="pf-card__head">
+              <div>
+                <p class="pf-kicker">Compose</p>
+                <h2 id="create-title">Create a run</h2>
+              </div>
+              <span class="pf-badge">demo only</span>
+            </div>
+            <form class="pf-form" id="create-form" novalidate>
+              <div class="pf-form__grid">
+                <label class="pf-field">
+                  <span class="pf-label">Run name</span>
+                  <input class="pf-input" id="run-name" name="run-name" type="text" autocomplete="off" maxlength="80" required placeholder="e.g. Atlas sync">
+                  <span class="pf-help">用于识别这次运行；不会写入服务端。</span>
+                </label>
+                <label class="pf-field">
+                  <span class="pf-label">Environment</span>
+                  <select class="pf-select" name="environment" autocomplete="off">
+                    <option value="sandbox">Sandbox</option>
+                    <option value="staging">Staging</option>
+                    <option value="production">Production</option>
+                  </select>
+                  <span class="pf-help">演示选择，不触发真实部署。</span>
+                </label>
+              </div>
+              <label class="pf-field">
+                <span class="pf-label">Notes</span>
+                <textarea class="pf-textarea" name="notes" rows="3" maxlength="500" placeholder="Optional context..."></textarea>
+              </label>
+              <label class="pf-check">
+                <input type="checkbox" name="confirm-demo">
+                <span>I understand this is a visual demo, not a real submission.</span>
+              </label>
+              <div class="pf-form__actions">
+                <button class="pf-button pf-button--primary" type="submit">Submit demo</button>
+                <button class="pf-button pf-button--ghost" type="reset">Reset</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="pf-card" id="states" aria-labelledby="states-title">
+            <div class="pf-card__head">
+              <div>
+                <p class="pf-kicker">State lab</p>
+                <h2 id="states-title">Not one empty screen</h2>
+              </div>
+            </div>
+            <div class="pf-state-stack">
+              <div class="pf-skeleton" aria-label="加载中示例">
+                <span></span><span></span><span></span>
+                <p>Loading skeleton</p>
+              </div>
+              <div class="pf-alert pf-alert--error">
+                <strong>Read failed</strong>
+                <p>保留页面结构，提供局部重试；不显示为 0。</p>
+              </div>
+              <div class="pf-empty pf-empty--compact">
+                <span class="pf-empty__mark" aria-hidden="true">∅</span>
+                <strong>Nothing here yet</strong>
+                <p>说明范围与下一步。</p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="pf-section" id="components" aria-labelledby="components-title">
+          <div class="pf-section__head">
+            <div>
+              <p class="pf-kicker">Component lab</p>
+              <h2 id="components-title">控件先有状态，再有装饰。</h2>
+            </div>
+            <span class="pf-muted">Use tokens, headings and real controls.</span>
+          </div>
+
+          <div class="pf-lab-grid">
+            <article class="pf-card">
+              <h3>Buttons</h3>
+              <div class="pf-row pf-row--wrap">
+                <button class="pf-button pf-button--primary" type="button" data-toast="Primary action · demo only.">Primary</button>
+                <button class="pf-button pf-button--secondary" type="button" data-toast="Secondary action · demo only.">Secondary</button>
+                <button class="pf-button pf-button--ghost" type="button" data-toast="Ghost action · demo only.">Ghost</button>
+                <button class="pf-button pf-button--danger" type="button" data-toast="Danger action · demo only.">Delete</button>
+                <button class="pf-icon-button" type="button" aria-label="更多操作" data-toast="More · demo only.">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                </button>
+              </div>
+              <p class="pf-help">按钮有默认、悬停、按下、聚焦和禁用态；图标按钮有可读名称。</p>
+            </article>
+
+            <article class="pf-card">
+              <h3>Fields</h3>
+              <label class="pf-field">
+                <span class="pf-label">Workspace name</span>
+                <input class="pf-input" type="text" value="Neon lab" autocomplete="organization">
+                <span class="pf-help">帮助文本与输入关联。</span>
+              </label>
+              <label class="pf-field pf-field--error">
+                <span class="pf-label">Slug</span>
+                <input class="pf-input" type="text" value="neon lab" aria-invalid="true" aria-describedby="slug-error">
+                <span class="pf-error" id="slug-error">只能使用小写字母、数字和连字符。</span>
+              </label>
+            </article>
+
+            <article class="pf-card">
+              <h3>Feedback</h3>
+              <div class="pf-row pf-row--wrap">
+                <span class="pf-badge">neutral</span>
+                <span class="pf-badge pf-badge--ok">success</span>
+                <span class="pf-badge pf-badge--warn">warning</span>
+                <span class="pf-badge pf-badge--danger">failed</span>
+              </div>
+              <div class="pf-alert">
+                <strong>Local demo</strong>
+                <p>视觉原型可以模拟反馈，但不能伪装成已保存或已支付。</p>
+              </div>
+              <button class="pf-button pf-button--secondary" type="button" data-toast="Toast feedback · demo only.">Show toast</button>
+            </article>
+
+            <article class="pf-card">
+              <h3>Dialog</h3>
+              <p class="pf-subtitle">原生 dialog、标题、焦点进入、Escape 关闭和焦点返回。</p>
+              <button class="pf-button pf-button--secondary" id="open-dialog-secondary" type="button">Open dialog</button>
+              <p class="pf-help">演示内容不写入服务端。</p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="pf-footer">
+          <span>Personal Frontend / Neon starter</span>
+          <span>Fictional sample data · no service connection</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="pf-dialog" id="run-dialog" aria-labelledby="dialog-title">
+    <div class="pf-dialog__panel">
+      <div class="pf-dialog__head">
+        <div>
+          <p class="pf-kicker">Compose / demo</p>
+          <h2 id="dialog-title">New run</h2>
+        </div>
+        <button class="pf-icon-button" id="close-dialog" type="button" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <form class="pf-form" id="dialog-form" novalidate>
+        <label class="pf-field">
+          <span class="pf-label">Run name</span>
+          <input class="pf-input" id="dialog-run-name" name="run-name" type="text" autocomplete="off" maxlength="80" required placeholder="e.g. Atlas sync">
+        </label>
+        <label class="pf-field">
+          <span class="pf-label">Environment</span>
+          <select class="pf-select" name="environment">
+            <option value="sandbox">Sandbox</option>
+            <option value="staging">Staging</option>
+          </select>
+        </label>
+        <label class="pf-check">
+          <input type="checkbox" name="confirm-demo">
+          <span>This is a visual demo, not a real submission.</span>
+        </label>
+        <div class="pf-dialog__foot">
+          <button class="pf-button pf-button--ghost" id="cancel-dialog" type="button">Cancel</button>
+          <button class="pf-button pf-button--primary" type="submit">Submit demo</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="pf-toasts" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "个人前端视觉 · 黑红 Neon"
+  short_description: "个人项目专用：黑红 Neon、Bento、像素轮廓、组件与动效模板"
+  default_prompt: "使用 $personal-frontend 为我的个人项目生成前端界面，默认采用黑红 Neon 视觉模板；真实应用同时遵循 $frontend-core 的工程、安全与验收约束。"
