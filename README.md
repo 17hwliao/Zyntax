@@ -40,7 +40,7 @@ Zyntax 不试图封装所有前端框架，也不把审美当成工程正确性�
 | Skill | 解决的问题 | 当前版本 |
 | :--- | :--- | :--- |
 | [`frontend-core`](skills/frontend-core/SKILL.md) | 面向真实前端应用：先确认项目画像与数据契约，再约束状态、异步回调、表单、安全、权限、可访问性、性能和测试验收。 | `1.0.0` |
-| [`personal-frontend`](skills/personal-frontend/SKILL.md) | 面向个人项目：以黑红 Neon 为默认，提供语义 tokens、Bento 布局、组件、动效和固定按钮轻触声。 | `2.0.0` |
+| [`personal-frontend`](skills/personal-frontend/SKILL.md) | 面向个人项目：以黑红 Neon 为默认，提供语义 tokens、Bento 布局、五类按钮、强制像素网格切屏、动效和固定按钮轻触声。 | `2.1.0` |
 
 两者的边界是刻意分开的：
 
@@ -71,6 +71,12 @@ pwsh -NoProfile -File .\scripts\install.ps1 -Mode Copy -BackupExisting
 
 安装后可在 Codex 中分别调用 `$frontend-core` 与 `$personal-frontend`。本仓库当前采用源码分发，不提供 Release 安装包；本地 Skill 安装与仓库校验是两件独立的事。
 
+### 本地运行时激活
+
+`personal-frontend/scripts/frontend_runtime_hook.py` 是面向本地 Codex `UserPromptSubmit` 生命周期的注入器。它只在个人前端任务中提醒 Agent 加载视觉 Skill，并检查像素切屏、五类按钮和默认轻触声。
+
+Hook 配置属于宿主环境，不会随 Skill 目录自动获得信任。启用后仍需在 Codex 的 Hooks 设置中审核；未启用 Hook 时，应以全局 `AGENTS.md` 的个人前端规则作为兜底。
+
 ## 使用边界
 
 | 场景 | 使用方式 |
@@ -93,7 +99,9 @@ pwsh -NoProfile -File .\scripts\install.ps1 -Mode Copy -BackupExisting
 | 表单、校验与可访问性 | [forms-and-validation](skills/frontend-core/references/forms-and-validation.md) · [accessibility-and-input](skills/frontend-core/references/accessibility-and-input.md) |
 | 安全、权限与 API 契约 | [security-and-permissions](skills/frontend-core/references/security-and-permissions.md) · [api-contract](skills/frontend-core/references/api-contract.md) |
 | 性能与测试证据 | [performance](skills/frontend-core/references/performance.md) · [testing-and-verification](skills/frontend-core/references/testing-and-verification.md) |
+| 国际化、格式化与 SEO | [localization-and-seo](skills/frontend-core/references/localization-and-seo.md) |
 | 黑红 Neon 视觉语言 | [visual-style](skills/personal-frontend/references/visual-style.md) · [components](skills/personal-frontend/references/components.md) |
+| 路由与强制像素切屏 | [transitions](skills/personal-frontend/references/transitions.md) |
 | 布局、动效与按钮音效 | [layouts](skills/personal-frontend/references/layouts.md) · [button-sound](skills/personal-frontend/references/button-sound.md) |
 
 ## 验证
@@ -102,7 +110,7 @@ pwsh -NoProfile -File .\scripts\install.ps1 -Mode Copy -BackupExisting
 pwsh -NoProfile -File .\scripts\validate.ps1
 ```
 
-校验内容包括：清单与目录一致、`SKILL.md` 名称和版本匹配、GPL-3.0-only 声明存在、Agent 元数据存在，以及 Skill 内 Markdown 相对资源可解析。
+校验内容包括：清单与目录一致、`SKILL.md` 名称和版本匹配、GPL-3.0-only 声明与独立许可证存在、Agent 元数据必要字段存在，以及 Skill 内所有 Markdown 相对资源可解析。
 
 ## 维护
 
@@ -130,3 +138,12 @@ Zyntax/
 Copyright (C) 2026 17hwliao.
 
 本仓库及两个 Skill 均以 **GNU GPL version 3 only (`GPL-3.0-only`)** 发布。完整许可证见根目录 [LICENSE](LICENSE)；每个 Skill 目录保留独立 SPDX 声明与许可入口。分发修改版本时，请遵守 GPL-3.0-only 的源码与通知义务。
+
+## Host targets
+
+`scripts/install.ps1 -Target Codex` keeps the default Codex Junction behavior.
+Use `-Target Antigravity -Mode Copy` or `-Target Claude -Mode Copy` for independent
+copies in `~/.gemini/config/skills` or `~/.claude/skills`.
+`-Target Custom -SkillsRoot <directory> -Mode Copy` uses an explicit host skills root.
+Backups are stored beside the chosen skills root in `skill-backups/<timestamp>`.
+Existing targets require `-BackupExisting`; copying does not register host hooks.

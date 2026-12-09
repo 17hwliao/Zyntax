@@ -1,8 +1,8 @@
 ---
 name: personal-frontend
-description: "在用户个人项目或明确要求黑红 Neon 视觉模板时，生成或重构网页与 Web 应用界面，提供视觉 tokens、布局、组件、动效与音效；不用于客户品牌、已有设计系统或纯工程任务。通用状态、异步、安全与测试约束由 frontend-core 负责。"
+description: "在用户个人项目或明确要求黑红 Neon 视觉模板时，生成或重构网页与 Web 应用界面；强制像素网格切屏、五类按钮与默认按钮轻触声。不用于客户品牌、已有设计系统或纯工程任务。通用状态、异步、安全与测试约束由 frontend-core 负责。"
 metadata:
-  version: "2.0.0"
+  version: "2.1.1"
 license: "GPL-3.0-only"
 ---
 
@@ -23,7 +23,7 @@ license: "GPL-3.0-only"
 
 - 视觉原型：使用明示的演示数据，交付可查看界面；按钮反馈必须标明未保存、未支付或未连接服务。
 - 静态成品：完成真实链接、导航、表单入口和资源加载；没有服务能力的动作不伪装为可用。
-- 真实应用：视觉层沿用本 Skill，工程约束读取 `../frontend-core/SKILL.md`；本 Skill 不重复状态、异步、权限和测试规则。
+- 真实应用：视觉层沿用本 Skill，工程约束读取 `../frontend-core/SKILL.md`；通用状态、异步、权限和测试规则以 core 为准，本节只保留视觉层最容易引入的附加检查，不另立一套规则。
 - 有界修改：只修所涉区域，不因触发视觉模板而整页换肤。
 
 ## 设计与实现
@@ -32,12 +32,52 @@ license: "GPL-3.0-only"
 2. 新建或改版前读 [视觉语言](references/visual-style.md)、[组件契约](references/components.md) 和 [布局 archetype](references/layouts.md)。优先复用项目已有 tokens、组件和变体。
 3. 视觉基线使用 [tokens.css](assets/tokens.css)。主题通过同一套语义 tokens 贯穿页面、控件和浮层；布局由布局 archetype 承担，不把页面结构写进颜色 token。
 4. 使用 [starter](assets/starter/index.html) 作为当前黑红 Neon 的结构和组件参考；按项目技术栈改编，不直接复制整页，也不把 demo 数据当作真实契约。
-5. 涉及动效、声音、弹层、表单和真实写入时，读 [按钮音效](references/button-sound.md) 与 `frontend-core` 的运行边界、表单和安全参考。视觉动效不能改变业务状态，声音不能成为唯一反馈。
+5. 涉及路由、视图切换或动效时，必须读 [路由与切屏契约](references/transitions.md)；涉及声音、弹层、表单和真实写入时，读 [按钮音效](references/button-sound.md) 与 `frontend-core` 的运行边界、表单和安全参考。视觉动效不能改变业务状态，声音不能成为唯一反馈。
 6. 视觉检查只证明视觉层：实际渲染、桌面/窄屏、长文本、焦点和减少动态效果。接口、权限、保存、安全和并发按 `frontend-core` 验证。
+
+## 强制视觉交付门禁
+
+本门禁适用于新建个人 Web 应用、网站或对视觉层进行实质改版。用户明确要求“不要切屏／不要声音”，或客户品牌、既有设计系统优先时，按明确要求执行并记录例外；不能因为实现麻烦或时间紧而静默降级。
+
+### 路由与切屏
+
+- 有两个及以上路由或顶层视图时，必须实现像素网格遮罩切屏：覆盖 → 交换 → 揭示，按 [路由与切屏契约](references/transitions.md) 执行。
+- 优先复用 [route-transition.css](assets/starter/route-transition.css) 与 [route-transition.js](assets/starter/route-transition.js)，按框架路由适配。
+- 普通淡入、上移、页面缩放或内容入场动画不能代替顶层切屏。
+- 只有单视图页面可以标记 `N/A`；交付时说明原因，并仍实现局部状态反馈。
+
+### 五类按钮
+
+- 个人模板必须暴露 `primary`、`secondary`、`ghost`、`danger`、`icon` 五种语义变体，按 [组件契约](references/components.md) 使用。
+- 这不是五套装饰皮肤，也不是要求每个页面同时摆出五个按钮。页面按操作语义选择，但设计系统不能缺少变体。
+- 每个变体必须有默认、悬停、按下、聚焦、禁用和适用时的加载状态。
+
+### 固定音效
+
+- 普通按钮和按钮式链接（原生 `button`、`.pf-button`、`.pf-icon-button`、`role="button"`）默认接入 `CARD_HOVER` 轻触声。
+- 支持鼠标进入、点击、键盘激活和触摸激活；同一次操作只响一次，悬停 90ms 节流。
+- 静音、禁用、隐藏、页面不可见和组件卸载后不播放；声音不能成为成功、失败、保存或权限状态的唯一反馈。
+
+上述任一项缺失时，不得宣称视觉层完成。先修实现或 Skill，不让用户通过反复回滚项目来试错。
+
+## 消费级产品表面门禁
+
+给最终用户使用的界面只展示用户能理解、能操作、并且真的会持续显示的内容。
+
+- 生产界面不暴露原始 design token、sandbox、内部参数、英文 demo 文案或设计系统预览。外观、主题和按钮样式可以作为产品设置出现，但必须使用用户语言、真实生效，并说明保存后的用途。
+- 卡片、个人名片、编号和资料编辑器必须承载真实数据或进入核心任务。保存后没有任何展示位置或后续操作的模块直接删除，不以“状态已保存”或“组件可复用”为保留理由。
+- 全页图片和视频背景要覆盖目标任务容器。除 `object-fit:cover` 外，还要检查真实渲染矩形、滚动条占位、层级、遮罩、加载失败、桌面和窄屏；局部卡片背景不能冒充页面背景。
+- 助手、播放条、导航、状态条、Toast、搜索和聊天面板按实际矩形验证。人物站在播放条上时，脚底对齐播放条上沿；播放条隐藏后回退到导航上沿。状态条与提示必须避让人物或面板，不能与人物、按钮和长文案相交。
+- 切页、播放状态变化、窗口缩放、移动导航、横竖屏和软键盘出现后重新计算固定对象关系。`overflow:hidden`、`z-index`、坐标参数或“仍在视口内”不能证明位置和遮挡正确。
+- PC 与移动需求分别用真实 Electron／浏览器渲染检查。移动至少覆盖 430、390、360、320px；长标题、长按钮、四个及以上选项、固定底栏和状态反馈必须量测无裁切、无越界、无重叠。
+- 移动端固定主导航和悬浮操作条不得依赖内容宽或默认 `flex: 1` 偶然分配合格。逐项量测外层、内容盒、首末项与可命中矩形，确认 320–430px 内无横向溢出、无文字裁切、触控区不小于约 44×44px，且不被安全区、助手、播放条、状态条或 Toast 遮挡。
+- 固定或悬浮的操作条、状态条不能永久压住可滚动内容。优先把页面级操作条放进正常布局并让相邻区域为它让位；必须悬浮时，只能用明确的连续排除带或布局占位避免任意滚动位置相交，不能用仅作用于末尾的 `padding-bottom`伪装解决。
+- 复合输入框只使用外层容器作为单一焦点指示，内部输入不得再出现第二圈边框或轮廓。图标、光标和占位文字按逻辑起点连续排列，量测最小可用宽度、长占位文字、软键盘和焦点状态。
+- 源码正则、`onClick` 已绑定、构建成功、类型检查或单张完成态截图都不能替代视觉与几何证据。交付结论要记录视口、入口、预期几何、实际矩形和截图。
 
 ## 安全化要求
 
-视觉模板不得引入以下问题：
+通用安全边界以 `frontend-core/references/security-and-permissions.md` 为准；以下是视觉模板交付时最容易遗漏的附加检查：
 
 - 不用 `innerHTML`、`dangerouslySetInnerHTML`、`v-html` 或等价方式渲染不可信内容；动态文本使用文本节点或框架默认转义。
 - 不在 localStorage/sessionStorage 保存会话令牌、密码、PII 或其他敏感数据；个人偏好只保存非敏感 UI 状态。
@@ -50,7 +90,7 @@ license: "GPL-3.0-only"
 
 ## 固定音效
 
-2026-11-29 用户明确指定：个人网页和 Web 应用的普通按钮点击、键盘激活、触摸激活及鼠标悬停统一采用博客的 `CARD_HOVER` 轻触声。使用 [blog-button-tick.wav](assets/blog-button-tick.wav) 或按 [音效来源与参数](references/button-sound.md) 等效合成。
+2026-11-29 用户明确指定：个人网页和 Web 应用的普通按钮、按钮式链接在点击、键盘激活、触摸激活及鼠标悬停时统一采用博客的 `CARD_HOVER` 轻触声。使用 [blog-button-tick.wav](assets/blog-button-tick.wav) 或按 [音效来源与参数](references/button-sound.md) 等效合成。
 
 该声音是个人视觉模板的默认，不随主题或按钮变体更换。项目明确声音要求优先；客户、企业、公共产品需要先确认是否启用。
 
@@ -60,6 +100,7 @@ license: "GPL-3.0-only"
 
 - [tokens.css](assets/tokens.css)：当前黑红 Neon 的语义颜色、字体、间距、圆角、焦点和减少动态效果基线。
 - [starter/index.html](assets/starter/index.html)：当前 Neon 的 shell、布局、组件、状态和交互参考。
+- [route-transition.css](assets/starter/route-transition.css) 与 [route-transition.js](assets/starter/route-transition.js)：可复用的像素网格切屏控制器。
 - [blog-button-tick.wav](assets/blog-button-tick.wav)：按钮轻触声。
 
 ## 协作与维护
@@ -67,6 +108,8 @@ license: "GPL-3.0-only"
 本 Skill 与 `frontend-core` 是两个独立职责：视觉包负责“看起来是什么样”，工程核心负责“状态、回调、安全、性能和测试是否可信”。
 
 只在后续实际使用暴露视觉问题或用户提出新偏好时调整；不把单次例外改成全局禁令。来源、保留项和未采用项见 [来源与取舍](references/sources.md)。
+
+仓库提供本地 `UserPromptSubmit` 注入器 [frontend_runtime_hook.py](scripts/frontend_runtime_hook.py)，用于在个人前端任务中提醒加载本 Skill 并执行强制门禁。Hook 仍受宿主信任机制约束，不能替代实际实现和验证。
 
 ## 许可
 

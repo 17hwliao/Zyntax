@@ -8,82 +8,46 @@ $ErrorActionPreference = "Stop"
 $repoRootPath = [System.IO.Path]::GetFullPath($RepoRoot)
 $manifestPath = Join-Path $repoRootPath "skills.json"
 $errors = [System.Collections.Generic.List[string]]::new()
+$pathComparison = [System.StringComparison]::Ordinal
+if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
+    $pathComparison = [System.StringComparison]::OrdinalIgnoreCase
+}
 
 function Add-ValidationError {
     param([string]$Message)
     $errors.Add($Message)
 }
 
-if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
-    throw "找不到 skill 清单：$manifestPath"
-}
-
-$manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-$licensePath = Join-Path $repoRootPath "LICENSE"
-
-if (-not (Test-Path -LiteralPath $licensePath -PathType Leaf)) {
-    Add-ValidationError "根目录缺少 LICENSE。"
-}
-else {
-    $license = Get-Content -LiteralPath $licensePath -Raw
-    if ($license -notmatch "GNU GENERAL PUBLIC LICENSE" -or $license -notmatch "Version 3") {
-        Add-ValidationError "根目录 LICENSE 不是 GPL 版本 3 文本。"
-    }
-}
-
-$declaredNames = @()
-
-foreach ($skill in $manifest.skills) {
-    $declaredNames += [string]$skill.name
-    $skillPath = [System.IO.Path]::GetFullPath(
-        (Join-Path $repoRootPath $skill.path)
+function Test-PathWithin {
+    param(
+        [Parameter(Mandatory = $true)][string]$Candidate,
+        [Parameter(Mandatory = $true)][string]$Root
     )
 
-    if (-not $skillPath.StartsWith(
-        $repoRootPath + [System.IO.Path]::DirectorySeparatorChar,
-        [System.StringComparison]::OrdinalIgnoreCase
-    )) {
-        Add-ValidationError "$($skill.name)：路径越出仓库。"
-        continue
+    $candidatePath = [System.IO.Path]::GetFullPath($Candidate)
+    $rootPath = [System.IO.Path]::GetFullPath($Root)
+    $separator = [string][System.IO.Path]::DirectorySeparatorChar
+    $rootPrefix = $rootPath
+    if (-not $rootPath.EndsWith($separator)) {
+        $rootPrefix = $rootPath + $separator
     }
 
-    $skillFile = Join-Path $skillPath "SKILL.md"
-    $localLicense = Join-Path $skillPath "LICENSE"
-    $agentFile = Join-Path $skillPath "agents\openai.yaml"
+    if ($candidatePath.Equals($rootPath, $pathComparison)) {
+        return $true
+    }
+    return $candidatePath.StartsWith($rootPrefix, $pathComparison)
+}
 
-    if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) {
-        Add-ValidationError "$($skill.name)：缺少 SKILL.md。"
-        continue
-    }
-    if (-not (Test-Path -LiteralPath $localLicense -PathType Leaf)) {
-        Add-ValidationError "$($skill.name)：缺少独立 LICENSE。"
-    }
-    if (-not (Test-Path -LiteralPath $agentFile -PathType Leaf)) {
-        Add-ValidationError "$($skill.name)：缺少 agents/openai.yaml。"
-    }
-
-    $content = Get-Content -LiteralPath $skillFile -Raw
-    $nameMatch = [regex]::Match($content, "(?m)^name:\s*[`"']?([^`"'\r\n]+)")
-    $versionMatch = [regex]::Match(
-        $content,
-        "(?m)^\s{2}version:\s*[`"']?([^`"'\r\n]+)"
-    )
-    $licenseMatch = [regex]::Match(
-        $content,
-        "(?m)^license:\s*[`"']?([^`"'\r\n]+)"
+function Test-MarkdownLinks {
+    param(
+        [Parameter(Mandatory = $true)][string]$DocumentPath,
+        [Parameter(Mandatory = $true)][string]$SkillName
     )
 
-    if (-not $nameMatch.Success -or $nameMatch.Groups[1].Value.Trim() -ne $skill.name) {
-        Add-ValidationError "$($skill.name)：SKILL.md 的 name 与清单不一致。"
-    }
-    if (-not $versionMatch.Success -or $versionMatch.Groups[1].Value.Trim() -ne $skill.version) {
-        Add-ValidationError "$($skill.name)：SKILL.md 的 version 与清单不一致。"
-    }
-    if (-not $licenseMatch.Success -or $licenseMatch.Groups[1].Value.Trim() -ne "GPL-3.0-only") {
-        Add-ValidationError "$($skill.name)：SKILL.md 的 license 必须为 GPL-3.0-only。"
-    }
-
+    $content = Get-Content -LiteralPath $DocumentPath -Raw
     $linkMatches = [regex]::Matches($content, "\]\(([^)]+)\)")
+    $documentDirectory = Split-Path -Parent $DocumentPath
+
     foreach ($linkMatch in $linkMatches) {
         $link = $linkMatch.Groups[1].Value.Trim()
         if (
@@ -95,41 +59,170 @@ foreach ($skill in $manifest.skills) {
         }
 
         $pathOnly = ($link -split "#", 2)[0]
-        $pathOnly = [System.Uri]::UnescapeDataString($pathOnly).Replace("/", "\")
-        $resolvedLink = [System.IO.Path]::GetFullPath((Join-Path $skillPath $pathOnly))
+        try {
+            $pathOnly = [System.Uri]::UnescapeDataString($pathOnly).Replace("/", "\")
+        }
+        catch {
+            Add-ValidationError "${SkillName}: cannot parse relative link: $link"
+            continue
+        }
 
-        if (-not $resolvedLink.StartsWith(
-            $repoRootPath + [System.IO.Path]::DirectorySeparatorChar,
-            [System.StringComparison]::OrdinalIgnoreCase
-        )) {
-            Add-ValidationError "$($skill.name)：相对链接越出仓库：$link"
+        $resolvedLink = [System.IO.Path]::GetFullPath(
+            (Join-Path $documentDirectory $pathOnly)
+        )
+
+        if (-not (Test-PathWithin -Candidate $resolvedLink -Root $repoRootPath)) {
+            Add-ValidationError "${SkillName}: relative link escapes the repository: $link"
             continue
         }
 
         if (-not (Test-Path -LiteralPath $resolvedLink)) {
-            Add-ValidationError "$($skill.name)：相对链接不存在：$link"
+            Add-ValidationError "${SkillName}: relative link does not exist: $link"
         }
     }
 }
 
-$actualNames = @(
-    Get-ChildItem -LiteralPath (Join-Path $repoRootPath "skills") -Directory |
-        ForEach-Object { $_.Name }
-)
+if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+    throw "Cannot find skill manifest: $manifestPath"
+}
 
-foreach ($actualName in $actualNames) {
-    if ($declaredNames -notcontains $actualName) {
-        Add-ValidationError "目录 skills/$actualName 未登记在 skills.json。"
+$manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+$licensePath = Join-Path $repoRootPath "LICENSE"
+
+if (-not (Test-Path -LiteralPath $licensePath -PathType Leaf)) {
+    Add-ValidationError "Root LICENSE is missing."
+}
+if (Test-Path -LiteralPath $licensePath -PathType Leaf) {
+    $license = Get-Content -LiteralPath $licensePath -Raw
+    if ($license -notmatch "GNU GENERAL PUBLIC LICENSE" -or $license -notmatch "Version 3") {
+        Add-ValidationError "Root LICENSE is not GPL version 3 text."
+    }
+}
+
+$declaredNames = @()
+$seenNames = @{}
+
+foreach ($skill in $manifest.skills) {
+    $name = [string]$skill.name
+    if (
+        [string]::IsNullOrWhiteSpace($name) -or
+        $name.Trim() -ne $name -or
+        $name -in @(".", "..") -or
+        $name.IndexOfAny([char[]]@('\', '/')) -ge 0 -or
+        $name -match '[\x00-\x1F<>:"|?*]'
+    ) {
+        Add-ValidationError "Unsafe skill name in manifest: $name"
+        continue
+    }
+    if ($seenNames.ContainsKey($name)) {
+        Add-ValidationError "Duplicate skill name in manifest: $name"
+        continue
+    }
+    $seenNames[$name] = $true
+    $declaredNames += $name
+
+    if ([string]$skill.license -ne "GPL-3.0-only") {
+        Add-ValidationError "${name}: manifest license must be GPL-3.0-only."
+    }
+
+    $skillPath = [System.IO.Path]::GetFullPath(
+        (Join-Path $repoRootPath $skill.path)
+    )
+    if (-not (Test-PathWithin -Candidate $skillPath -Root $repoRootPath)) {
+        Add-ValidationError "${name}: path escapes the repository."
+        continue
+    }
+
+    $skillFile = Join-Path $skillPath "SKILL.md"
+    $localLicense = Join-Path $skillPath "LICENSE"
+    $agentFile = Join-Path $skillPath "agents\openai.yaml"
+
+    if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) {
+        Add-ValidationError "${name}: SKILL.md is missing."
+        continue
+    }
+    if (-not (Test-Path -LiteralPath $localLicense -PathType Leaf)) {
+        Add-ValidationError "${name}: standalone LICENSE is missing."
+    }
+    if (Test-Path -LiteralPath $localLicense -PathType Leaf) {
+        $localLicenseText = Get-Content -LiteralPath $localLicense -Raw
+        if (
+            $localLicenseText -notmatch "GNU GENERAL PUBLIC LICENSE" -or
+            $localLicenseText -notmatch "Version 3"
+        ) {
+            Add-ValidationError "${name}: standalone LICENSE is not GPL version 3 text."
+        }
+    }
+    if (-not (Test-Path -LiteralPath $agentFile -PathType Leaf)) {
+        Add-ValidationError "${name}: agents/openai.yaml is missing."
+    }
+    if (Test-Path -LiteralPath $agentFile -PathType Leaf) {
+        $agentContent = Get-Content -LiteralPath $agentFile -Raw
+        if (
+            $agentContent -notmatch "(?m)^interface:" -or
+            $agentContent -notmatch "(?m)^\s{2}display_name:" -or
+            $agentContent -notmatch "(?m)^\s{2}short_description:"
+        ) {
+            Add-ValidationError "${name}: agents/openai.yaml is missing required fields."
+        }
+    }
+
+    $content = Get-Content -LiteralPath $skillFile -Raw
+    $nameMatch = [regex]::Match($content, '(?m)^name:\s*([^\r\n]+)')
+    $versionMatch = [regex]::Match(
+        $content,
+        '(?m)^\s{2}version:\s*([^\r\n]+)'
+    )
+    $licenseMatch = [regex]::Match(
+        $content,
+        '(?m)^license:\s*([^\r\n]+)'
+    )
+
+    if (-not $nameMatch.Success -or $nameMatch.Groups[1].Value.Trim() -ne $name) {
+        Add-ValidationError "${name}: SKILL.md name does not match the manifest."
+    }
+    $versionValue = $versionMatch.Groups[1].Value.Trim().Trim([char[]]@('"', "'"))
+    $licenseValue = $licenseMatch.Groups[1].Value.Trim().Trim([char[]]@('"', "'"))
+
+    if (-not $versionMatch.Success -or $versionValue -ne $skill.version) {
+        Add-ValidationError "${name}: SKILL.md version does not match the manifest."
+    }
+    if (-not $licenseMatch.Success -or $licenseValue -ne "GPL-3.0-only") {
+        Add-ValidationError "${name}: SKILL.md license must be GPL-3.0-only."
+    }
+
+    $markdownFiles = @(
+        Get-ChildItem -LiteralPath $skillPath -Filter "*.md" -File -Recurse
+    )
+    foreach ($markdownFile in $markdownFiles) {
+        Test-MarkdownLinks -DocumentPath $markdownFile.FullName -SkillName $name
+    }
+}
+
+$skillsDirectory = Join-Path $repoRootPath "skills"
+if (-not (Test-Path -LiteralPath $skillsDirectory -PathType Container)) {
+    Add-ValidationError "skills directory is missing."
+}
+if (Test-Path -LiteralPath $skillsDirectory -PathType Container) {
+    $actualNames = @(
+        Get-ChildItem -LiteralPath $skillsDirectory -Directory |
+            ForEach-Object { $_.Name }
+    )
+
+    foreach ($actualName in $actualNames) {
+        if ($declaredNames -notcontains $actualName) {
+            Add-ValidationError "Directory skills/$actualName is not listed in skills.json."
+        }
     }
 }
 
 if ($errors.Count -gt 0) {
-    Write-Host "Zyntax 校验失败：" -ForegroundColor Red
+    Write-Host "Zyntax validation failed:" -ForegroundColor Red
     foreach ($validationError in $errors) {
         Write-Host " - $validationError" -ForegroundColor Red
     }
     exit 1
 }
 
-Write-Host "Zyntax 校验通过。" -ForegroundColor Green
+Write-Host "Zyntax validation passed." -ForegroundColor Green
 Write-Host "Skills: $($declaredNames -join ', ')"

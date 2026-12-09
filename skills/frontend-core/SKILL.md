@@ -54,6 +54,7 @@ license: "GPL-3.0-only"
 | 大数据列表、首屏、包体、动效性能 | [性能](references/performance.md) |
 | 测试设计、失败注入、验收、交付表述 | [测试与验证](references/testing-and-verification.md)、[验证与收尾](references/verification.md) |
 | 框架版本相关 API、SSR、RSC、hydration、响应式系统 | [框架差异](references/frameworks.md) |
+| 国际化、locale/时区、RTL、格式化、SEO | [国际化与 SEO](references/localization-and-seo.md) |
 
 ## 实现顺序
 

@@ -45,7 +45,7 @@
 
 ## 一键输入契约
 
-需要从零生成时，先形成一份短画像，再选择模板和模块：
+需要从零生成时，先形成一份短画像，再选择模板和模块。下面只是字段示例，不是固定契约；`visual` 必须按项目归属替换，个人模板只在明确适用时使用：
 
 ```yaml
 product: admin-dashboard
@@ -60,14 +60,14 @@ locale: zh-CN
 a11y: keyboard-screenreader
 performance: standard
 tests: unit-contract-e2e
-visual: personal-neon
+visual: personal-neon # 示例：仅个人项目；客户/既有设计系统改为对应设计系统名
 ```
 
 字段未知时不要编造。缺失信息若会影响架构、权限、数据或验收，明确说明缺口；若只影响装饰，采用可逆的默认值并在交付中说明。
 
 ## 完成画像后的动作
 
-1. 选择视觉包或沿用既有设计系统。
+1. 按项目归属选择视觉包：个人项目可读取 `personal-frontend`，客户品牌或既有设计系统沿用其视觉规范。
 2. 选择布局 archetype，不直接复制固定页面。
 3. 列出本次涉及的读取路径、写入路径和失败路径。
 4. 只加载对应 references，不把全部规则塞进上下文。

@@ -11,6 +11,8 @@
   <title>Personal Frontend · Neon Starter</title>
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="./starter.css">
+  <link rel="stylesheet" href="./route-transition.css">
+  <script src="./route-transition.js" defer></script>
   <script src="./starter.js" defer></script>
 </head>
 <body>
@@ -47,6 +49,10 @@
         <a class="pf-nav-item" href="#components">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
           <span>Components</span>
+        </a>
+        <a class="pf-nav-item" href="#transition">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 13h6v6h-6z"/><path d="m10 8 4 0 0 4"/></svg>
+          <span>Motion</span>
         </a>
         <p class="pf-nav__label">Control</p>
         <a class="pf-nav-item" href="#security">
@@ -373,6 +379,32 @@
               <p class="pf-subtitle">原生 dialog、标题、焦点进入、Escape 关闭和焦点返回。</p>
               <button class="pf-button pf-button--secondary" id="open-dialog-secondary" type="button">Open dialog</button>
               <p class="pf-help">演示内容不写入服务端。</p>
+            </article>
+
+            <article class="pf-card pf-card--route" id="transition">
+              <div class="pf-card__head">
+                <div>
+                  <p class="pf-kicker">Route motion</p>
+                  <h3>像素网格切屏</h3>
+                </div>
+                <span class="pf-badge pf-badge--ok">required</span>
+              </div>
+              <div class="pf-route-demo" aria-live="polite">
+                <section class="pf-route-demo__view" data-route-screen="a">
+                  <p class="pf-kicker">View / 01</p>
+                  <h4>馆藏索引</h4>
+                  <p>覆盖完成后交换视图，不让普通淡入冒充切屏。</p>
+                </section>
+                <section class="pf-route-demo__view" data-route-screen="b" hidden>
+                  <p class="pf-kicker">View / 02</p>
+                  <h4>借阅队列</h4>
+                  <p>揭示后焦点进入新视图，键盘路径保持连续。</p>
+                </section>
+              </div>
+              <div class="pf-row pf-row--wrap">
+                <button class="pf-button pf-button--secondary" id="route-demo-toggle" type="button">切到借阅队列</button>
+                <span class="pf-help">16 × 10 网格 · 覆盖 → 交换 → 揭示</span>
+              </div>
             </article>
           </div>
         </section>

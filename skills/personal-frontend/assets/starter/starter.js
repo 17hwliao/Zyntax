@@ -16,6 +16,7 @@
   let soundEnabled = storage.get("pf-neon-sound") !== "off";
   let audioContext = null;
   let lastHoverAt = 0;
+  const lastActivationAt = new WeakMap();
 
   function ensureAudio() {
     if (!audioContext) {
@@ -52,12 +53,32 @@
   }
 
   function controlFrom(target) {
-    return target instanceof Element ? target.closest("button, a, [role='button']") : null;
+    return target instanceof Element
+      ? target.closest("button, .pf-button, .pf-icon-button, [role='button']")
+      : null;
+  }
+
+  function cannotPlay(control) {
+    return control.hasAttribute("data-no-sound")
+      || control.matches(":disabled")
+      || control.getAttribute("aria-disabled") === "true";
+  }
+
+  function activation(control, channel) {
+    const now = Date.now();
+    const previous = lastActivationAt.get(control) || 0;
+    if (channel === "click" && now - previous < 1000) {
+      lastActivationAt.delete(control);
+      return;
+    }
+    lastActivationAt.set(control, now);
+    tick(true);
   }
 
   document.addEventListener("pointerover", (event) => {
+    if (event.pointerType !== "mouse") return;
     const control = controlFrom(event.target);
-    if (!control || control.hasAttribute("data-no-sound") || control.matches(":disabled")) return;
+    if (!control || cannotPlay(control)) return;
     if (event.relatedTarget instanceof Node && control.contains(event.relatedTarget)) return;
     const now = Date.now();
     if (now - lastHoverAt < 90) return;
@@ -66,17 +87,31 @@
   }, { passive: true });
 
   document.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !event.isPrimary) return;
     const control = controlFrom(event.target);
-    if (!control || control.hasAttribute("data-no-sound") || control.matches(":disabled")) return;
-    tick(true);
+    if (!control || cannotPlay(control)) return;
+    activation(control, "pointer");
   }, { passive: true });
 
   document.addEventListener("keydown", (event) => {
+    if (event.repeat || event.defaultPrevented) return;
     if (event.key !== "Enter" && event.key !== " ") return;
     const control = controlFrom(event.target);
-    if (!control || control.hasAttribute("data-no-sound") || control.matches(":disabled")) return;
-    tick(true);
+    if (!control || cannotPlay(control)) return;
+    if (event.key === " " && !control.matches("button, [role='button']")) return;
+    activation(control, "keyboard");
   });
+
+  document.addEventListener("click", (event) => {
+    const control = controlFrom(event.target);
+    if (!control) return;
+    if (control.getAttribute("aria-disabled") === "true") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (!cannotPlay(control)) activation(control, "click");
+  }, true);
 
   const soundToggle = $("#sound-toggle");
 
@@ -106,6 +141,47 @@
       toast.classList.remove("is-visible");
       window.setTimeout(() => toast.remove(), 220);
     }, 3200);
+  }
+
+  const routeToggle = $("#route-demo-toggle");
+  if (routeToggle) {
+    const routeScreens = $$("[data-route-screen]");
+    let activeRoute = "a";
+
+    routeToggle.addEventListener("click", async () => {
+      const transition = window.PersonalFrontendTransition;
+      if (!transition) {
+        showToast("切屏控制器未加载，视图保持不变。");
+        return;
+      }
+      if (transition.isRunning()) return;
+
+      routeToggle.disabled = true;
+      routeToggle.setAttribute("aria-busy", "true");
+      const idleLabel = routeToggle.textContent;
+      routeToggle.textContent = "切换中…";
+      try {
+        const nextRoute = activeRoute === "a" ? "b" : "a";
+        const played = await transition.play(() => {
+          routeScreens.forEach((screen) => {
+            screen.hidden = screen.dataset.routeScreen !== nextRoute;
+          });
+          activeRoute = nextRoute;
+          routeToggle.textContent = nextRoute === "a" ? "切到借阅队列" : "切到馆藏索引";
+        });
+        if (played) {
+          transition.focus(`[data-route-screen="${activeRoute}"] h4`);
+        }
+      } catch {
+        showToast("切屏未完成，当前视图仍保持可用。");
+      } finally {
+        routeToggle.removeAttribute("aria-busy");
+        routeToggle.disabled = false;
+        if (routeToggle.textContent === "切换中…") {
+          routeToggle.textContent = idleLabel;
+        }
+      }
+    });
   }
 
   $$("[data-toast]").forEach((control) => {
