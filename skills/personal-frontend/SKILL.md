@@ -3,7 +3,7 @@ name: personal-frontend
 description: "在用户个人项目或明确要求黑红 Neon 视觉模板时，生成或重构网页与 Web 应用界面；强制像素网格切屏、五类按钮与默认按钮轻触声。不用于客户品牌、已有设计系统或纯工程任务。通用状态、异步、安全与测试约束由 frontend-core 负责。"
 metadata:
   version: "2.1.1"
-license: "GPL-3.0-only"
+license: "Apache-2.0"
 ---
 
 # 个人前端视觉模板 · 黑红 Neon
@@ -113,4 +113,4 @@ license: "GPL-3.0-only"
 
 ## 许可
 
-GPL-3.0-only。许可见 [LICENSE](LICENSE)。
+Copyright (C) 2026 17hwliao。Apache-2.0。许可见 [LICENSE](LICENSE)。

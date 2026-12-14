@@ -3,7 +3,7 @@ name: frontend-core
 description: "实现、修改或审查前端应用时，用于确定项目画像、状态与数据架构、异步回调安全、表单、权限安全、可访问性、性能与测试验收。不绑定视觉风格；纯后端、纯视觉审美或已有明确工程规范时按需使用，不覆盖项目既有契约。"
 metadata:
   version: "1.0.0"
-license: "GPL-3.0-only"
+license: "Apache-2.0"
 ---
 
 # 前端工程核心
@@ -84,4 +84,4 @@ license: "GPL-3.0-only"
 
 ## 许可
 
-GPL-3.0-only。许可见 [LICENSE](LICENSE)。
+Copyright (C) 2026 17hwliao。Apache-2.0。许可见 [LICENSE](LICENSE)。

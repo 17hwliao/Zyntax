@@ -15,7 +15,7 @@
 <p align="center">
   <a href="#能力"><img alt="Two Codex skills" src="https://img.shields.io/badge/Codex-2_skills-e63946?style=flat&amp;labelColor=080b11" /></a>
   <a href="#快速开始"><img alt="PowerShell 7 or later" src="https://img.shields.io/badge/PowerShell-7%2B-e63946?style=flat&amp;labelColor=080b11" /></a>
-  <a href="LICENSE"><img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-e63946?style=flat&amp;labelColor=080b11" /></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-e63946?style=flat&amp;labelColor=080b11" /></a>
 </p>
 
 <p align="center">
@@ -110,7 +110,7 @@ Hook 配置属于宿主环境，不会随 Skill 目录自动获得信任。启�
 pwsh -NoProfile -File .\scripts\validate.ps1
 ```
 
-校验内容包括：清单与目录一致、`SKILL.md` 名称和版本匹配、GPL-3.0-only 声明与独立许可证存在、Agent 元数据必要字段存在，以及 Skill 内所有 Markdown 相对资源可解析。
+校验内容包括：清单与目录一致、`SKILL.md` 名称和版本匹配、Apache-2.0 声明与独立许可证存在、Agent 元数据必要字段存在，以及 Skill 内所有 Markdown 相对资源可解析。
 
 ## 维护
 
@@ -137,7 +137,7 @@ Zyntax/
 
 Copyright (C) 2026 17hwliao.
 
-本仓库及两个 Skill 均以 **GNU GPL version 3 only (`GPL-3.0-only`)** 发布。完整许可证见根目录 [LICENSE](LICENSE)；每个 Skill 目录保留独立 SPDX 声明与许可入口。分发修改版本时，请遵守 GPL-3.0-only 的源码与通知义务。
+本仓库及两个 Skill 均以 **Apache License 2.0 (`Apache-2.0`)** 发布。完整许可证见根目录 [LICENSE](LICENSE)；每个 Skill 目录保留独立 SPDX 声明与许可入口。分发修改版本时，分发时请附上许可证，保留适用的版权和归属声明，并在修改过的文件中注明变更。第三方组件沿用各自的许可。
 
 ## Host targets
 

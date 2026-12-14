@@ -7,7 +7,7 @@
       "displayName": "前端工程核心",
       "path": "skills/frontend-core",
       "version": "1.0.0",
-      "license": "GPL-3.0-only",
+      "license": "Apache-2.0",
       "role": "engineering"
     },
     {
@@ -15,7 +15,7 @@
       "displayName": "个人前端视觉 · 黑红 Neon",
       "path": "skills/personal-frontend",
       "version": "2.1.1",
-      "license": "GPL-3.0-only",
+      "license": "Apache-2.0",
       "role": "visual"
     }
   ]

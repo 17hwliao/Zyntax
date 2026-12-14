@@ -94,8 +94,8 @@ if (-not (Test-Path -LiteralPath $licensePath -PathType Leaf)) {
 }
 if (Test-Path -LiteralPath $licensePath -PathType Leaf) {
     $license = Get-Content -LiteralPath $licensePath -Raw
-    if ($license -notmatch "GNU GENERAL PUBLIC LICENSE" -or $license -notmatch "Version 3") {
-        Add-ValidationError "Root LICENSE is not GPL version 3 text."
+    if ($license -notmatch "Apache License" -or $license -notmatch "Version 2\.0, January 2004") {
+        Add-ValidationError "Root LICENSE is not Apache License 2.0 text."
     }
 }
 
@@ -121,8 +121,8 @@ foreach ($skill in $manifest.skills) {
     $seenNames[$name] = $true
     $declaredNames += $name
 
-    if ([string]$skill.license -ne "GPL-3.0-only") {
-        Add-ValidationError "${name}: manifest license must be GPL-3.0-only."
+    if ([string]$skill.license -ne "Apache-2.0") {
+        Add-ValidationError "${name}: manifest license must be Apache-2.0."
     }
 
     $skillPath = [System.IO.Path]::GetFullPath(
@@ -147,10 +147,11 @@ foreach ($skill in $manifest.skills) {
     if (Test-Path -LiteralPath $localLicense -PathType Leaf) {
         $localLicenseText = Get-Content -LiteralPath $localLicense -Raw
         if (
-            $localLicenseText -notmatch "GNU GENERAL PUBLIC LICENSE" -or
-            $localLicenseText -notmatch "Version 3"
+            $localLicenseText.Trim() -cne $license.Trim() -or
+            $localLicenseText -notmatch "Apache License" -or
+            $localLicenseText -notmatch "Version 2\.0, January 2004"
         ) {
-            Add-ValidationError "${name}: standalone LICENSE is not GPL version 3 text."
+            Add-ValidationError "${name}: standalone LICENSE is not Apache License 2.0 text."
         }
     }
     if (-not (Test-Path -LiteralPath $agentFile -PathType Leaf)) {
@@ -187,8 +188,8 @@ foreach ($skill in $manifest.skills) {
     if (-not $versionMatch.Success -or $versionValue -ne $skill.version) {
         Add-ValidationError "${name}: SKILL.md version does not match the manifest."
     }
-    if (-not $licenseMatch.Success -or $licenseValue -ne "GPL-3.0-only") {
-        Add-ValidationError "${name}: SKILL.md license must be GPL-3.0-only."
+    if (-not $licenseMatch.Success -or $licenseValue -ne "Apache-2.0") {
+        Add-ValidationError "${name}: SKILL.md license must be Apache-2.0."
     }
 
     $markdownFiles = @(
