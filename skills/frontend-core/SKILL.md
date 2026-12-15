@@ -2,7 +2,7 @@
 name: frontend-core
 description: "实现、修改或审查前端应用时，用于确定项目画像、状态与数据架构、异步回调安全、表单、权限安全、可访问性、性能与测试验收。不绑定视觉风格；纯后端、纯视觉审美或已有明确工程规范时按需使用，不覆盖项目既有契约。"
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 license: "Apache-2.0"
 ---
 
@@ -41,7 +41,7 @@ license: "Apache-2.0"
 
 ## 按任务读取
 
-只读取当前任务真正需要的参考，不要求一次加载全部。
+原则与边界按下表查阅 `references/`。需要具体实现或改造代码时，先读[专项规则索引](rules/INDEX.md)，按技术栈、问题症状、优先级和标签只打开命中的 1–3 条规则。保留原有异步和业务写入约束，性能收益以测量为准。
 
 | 任务 | 读取 |
 | --- | --- |
@@ -55,6 +55,13 @@ license: "Apache-2.0"
 | 测试设计、失败注入、验收、交付表述 | [测试与验证](references/testing-and-verification.md)、[验证与收尾](references/verification.md) |
 | 框架版本相关 API、SSR、RSC、hydration、响应式系统 | [框架差异](references/frameworks.md) |
 | 国际化、locale/时区、RTL、格式化、SEO | [国际化与 SEO](references/localization-and-seo.md) |
+| 并行读取、首包拆分、高频重绘 | [React 性能](rules/INDEX.md#react-性能) · `react-performance/` |
+| 服务端瀑布、序列化与请求去重 | [Next.js 与 RSC 性能](rules/INDEX.md#nextjs-与-rsc-性能) · `nextjs-performance/` |
+| 互斥属性、组合、状态归属与宿主变体 | [组件组合架构](rules/INDEX.md#组件组合架构) · `component-composition/` |
+| 长列表、重复遍历与静态计算 | [渲染与长列表性能](rules/INDEX.md#渲染与长列表性能) · `rendering-performance/` |
+| 布局偏移、锚点、动效与可分享视图 | [Web 界面工程细节](rules/INDEX.md#web-界面工程细节) · `web-interface/` |
+| 冷启动、恢复与高频桥接 | [Electron 与 Capacitor 宿主运行](rules/INDEX.md#electron-与-capacitor-宿主运行) · `desktop-mobile-runtime/` |
+| 布局读写、事件委托与增量表格 | [原生 JS 与 DOM 控制台](rules/INDEX.md#原生-js-与-dom-控制台) · `native-dom/` |
 
 ## 实现顺序
 

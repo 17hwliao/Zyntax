@@ -12,6 +12,8 @@
 
 ## 键盘与焦点
 
+固定栏和抽屉查[锚点与滚动链](../rules/web-interface/ui-scroll-margin-and-overscroll.md)，数值刷新查[布局稳定](../rules/web-interface/ui-tabular-nums-layout-stability.md)。
+
 - 所有功能可用键盘完成；Tab 顺序符合视觉和阅读顺序。
 - 焦点可见，不被固定导航、悬浮人物、工具栏或遮罩盖住。
 - 弹窗打开后焦点进入，模态期间背景不可键盘操作，并通过原生模态语义、`inert` 或等价方式从辅助技术树移除；读屏虚拟光标不能访问背景控件。关闭后回到触发点或合理替代位置。
@@ -44,6 +46,8 @@
 - 固定页头、底栏和悬浮元素不遮挡焦点与提交按钮；软键盘出现后仍可操作。
 
 ## 动效与声音
+
+过渡查[中途反向](../rules/web-interface/ui-no-transition-all-interruptible.md)，循环装饰查[主动暂停与后台休眠](../rules/web-interface/ui-pausable-ambient-motion.md)。
 
 - 尊重 `prefers-reduced-motion`；CSS 规则不能自动停止全部 JS 动画。
 - 动画不能延迟失败反馈、阻塞导航或让已生效操作重复触发。

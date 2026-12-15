@@ -19,6 +19,19 @@
 
 ## 先找瓶颈
 
+先复现用户路径，记录同设备、数据量和网络下的基线，确认限制来自网络、CPU、布局还是宿主。以下六级用于在已证实的问题中安排排查顺序，实际影响以复测为准。正确性、权限和键盘可用性始终优先。
+
+| 影响 | 优先检查 | 代码示例 |
+| --- | --- | --- |
+| CRITICAL | 串行等待或首屏阻塞 | [独立请求](../rules/react-performance/async-parallel-independent.md)、[流式输出](../rules/nextjs-performance/next-server-parallel-streaming.md) |
+| HIGH | 大量传输、布局或桥接占用 | [屏外渲染](../rules/rendering-performance/render-virtualize-content-visibility.md)、[桥接背压](../rules/desktop-mobile-runtime/host-ipc-batch-and-backpressure.md) |
+| MEDIUM-HIGH | 同一渲染重复读取相同资源 | [请求级去重](../rules/nextjs-performance/next-request-dedup-and-caching.md) |
+| MEDIUM | 高频局部操作带动整树重绘 | [订阅下沉](../rules/react-performance/rerender-isolate-high-freq.md) |
+| LOW-MEDIUM | 重复扫描或持续后台绘制 | [单次建表](../rules/rendering-performance/render-avoid-repeated-iteration.md)、[动画休眠](../rules/web-interface/ui-pausable-ambient-motion.md) |
+| LOW | 已定位的固定构造成本 | [外提静态工作](../rules/rendering-performance/render-hoist-static-work.md) |
+
+按症状查[全部规则](../rules/INDEX.md)，一次只改一个主要因素，比较耗时、内存与交互回归。
+
 按证据选择方向：
 
 | 现象 | 先查 | 不要先做 |
