@@ -8,7 +8,9 @@ param(
     [ValidateSet("Junction", "Copy")]
     [string]$Mode = "Junction",
 
-    [switch]$BackupExisting
+    [switch]$BackupExisting,
+
+    [switch]$InstallCommands
 )
 
 Set-StrictMode -Version Latest
@@ -228,6 +230,89 @@ foreach ($skill in $manifest.skills) {
 
 Write-Host ""
 Write-Host "Complete: installed $installed, skipped $skipped, backed up $backedUp."
+
+if ($InstallCommands) {
+    $promptsDir = Join-Path $repoRoot (Join-Path "commands" "prompts")
+    if (-not (Test-Path -LiteralPath $promptsDir -PathType Container)) {
+        throw "Cannot find generated slash command prompts: $promptsDir. Run scripts/build_commands.py --write first."
+    }
+
+    $hostRoot = Split-Path $skillsRootPath -Parent
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $cmdInstalled = 0
+    $cmdSkipped = 0
+    $promptFiles = @(Get-ChildItem -LiteralPath $promptsDir -Filter "fe-*.md" -File | Sort-Object Name)
+    if ($promptFiles.Count -eq 0) {
+        throw "No slash command prompts found in: $promptsDir. Run scripts/build_commands.py --write first."
+    }
+
+    foreach ($promptFile in $promptFiles) {
+        $cmdName = $promptFile.BaseName
+        if ($Target -eq "Antigravity") {
+            $cmdDir = [System.IO.Path]::GetFullPath((Join-Path $skillsRootPath $cmdName))
+            if (-not (Test-PathWithin -Candidate $cmdDir -Root $skillsRootPath)) {
+                throw "Command destination escapes the skills root: $cmdDir"
+            }
+            $cmdDest = Join-Path $cmdDir "SKILL.md"
+            $conflictTarget = $cmdDir
+        } else {
+            $subFolder = if ($Target -eq "Codex") { "prompts" } else { "commands" }
+            $cmdBaseDir = [System.IO.Path]::GetFullPath((Join-Path $hostRoot $subFolder))
+            if (-not (Test-PathWithin -Candidate $cmdBaseDir -Root $hostRoot)) {
+                throw "Command root escapes host root: $cmdBaseDir"
+            }
+            $cmdDest = [System.IO.Path]::GetFullPath((Join-Path $cmdBaseDir $promptFile.Name))
+            $conflictTarget = $cmdDest
+        }
+
+        $cmdBackupDest = $null
+        if (Test-Path -LiteralPath $conflictTarget) {
+            if (-not $BackupExisting) {
+                throw "Command target already exists: $conflictTarget. Use -BackupExisting; the script will not overwrite silently."
+            }
+            $cmdBackupDest = Join-Path (Join-Path $backupRoot "commands") (Split-Path $conflictTarget -Leaf)
+            if (-not $PSCmdlet.ShouldProcess($conflictTarget, "Back up existing command to $cmdBackupDest")) {
+                Write-Host "Skipped command: /$cmdName backup was not confirmed."
+                $cmdSkipped += 1
+                continue
+            }
+            New-Item -ItemType Directory -Path (Split-Path $cmdBackupDest -Parent) -Force | Out-Null
+            Move-Item -LiteralPath $conflictTarget -Destination $cmdBackupDest
+            $backedUp += 1
+            Write-Host "Backed up command: /$cmdName -> $cmdBackupDest"
+        }
+
+        try {
+            if (-not $PSCmdlet.ShouldProcess($cmdDest, "Install slash command /$cmdName")) {
+                if ($cmdBackupDest) {
+                    Restore-BackedUpSkill -Backup $cmdBackupDest -Destination $conflictTarget
+                }
+                Write-Host "Skipped command: /$cmdName install was not confirmed."
+                $cmdSkipped += 1
+                continue
+            }
+
+            New-Item -ItemType Directory -Path (Split-Path $cmdDest -Parent) -Force | Out-Null
+            $text = [System.IO.File]::ReadAllText($promptFile.FullName, $utf8NoBom)
+            if ($Target -ne "Codex") {
+                $text = $text.Replace('~/.codex/skills', $skillsRootPath.Replace('\', '/'))
+                $text = $text.Replace('~/.codex', $hostRoot.Replace('\', '/'))
+            }
+            [System.IO.File]::WriteAllText($cmdDest, $text, $utf8NoBom)
+            Write-Host "Installed command: /$cmdName -> $cmdDest"
+            $cmdInstalled += 1
+        }
+        catch {
+            if ($cmdBackupDest) {
+                Restore-BackedUpSkill -Backup $cmdBackupDest -Destination $conflictTarget
+            }
+            throw
+        }
+    }
+
+    Write-Host "Commands: installed $cmdInstalled, skipped $cmdSkipped."
+    Write-Host "Optional UserPromptSubmit hook: $(Join-Path $repoRoot (Join-Path 'scripts' 'zyntax_runtime_hook.py'))"
+}
 
 if ($backedUp -gt 0) {
     Write-Host "Backup location: $backupRoot"

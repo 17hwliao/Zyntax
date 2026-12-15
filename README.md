@@ -39,8 +39,8 @@ Zyntax 不试图封装所有前端框架，也不把审美当成工程正确性�
 
 | Skill | 解决的问题 | 当前版本 |
 | :--- | :--- | :--- |
-| [`frontend-core`](skills/frontend-core/SKILL.md) | 面向真实前端应用：先确认项目画像与数据契约，再约束状态、异步回调、表单、安全、权限、可访问性、性能和测试验收。 | `1.0.0` |
-| [`personal-frontend`](skills/personal-frontend/SKILL.md) | 面向个人项目：以黑红 Neon 为默认，提供语义 tokens、Bento 布局、五类按钮、强制像素网格切屏、动效和固定按钮轻触声。 | `2.1.0` |
+| [`frontend-core`](skills/frontend-core/SKILL.md) | 面向真实前端应用：先确认项目画像与数据契约，再约束状态、异步回调、表单、安全、权限、可访问性、性能和测试验收。 | `1.1.0` |
+| [`personal-frontend`](skills/personal-frontend/SKILL.md) | 面向个人项目：以黑红 Neon 为默认，提供语义 tokens、Bento 布局、五类按钮、强制像素网格切屏、动效和固定按钮轻触声。 | `2.1.1` |
 
 两者的边界是刻意分开的：
 
@@ -71,6 +71,25 @@ pwsh -NoProfile -File .\scripts\install.ps1 -Mode Copy -BackupExisting
 
 安装后可在 Codex 中分别调用 `$frontend-core` 与 `$personal-frontend`。本仓库当前采用源码分发，不提供 Release 安装包；本地 Skill 安装与仓库校验是两件独立的事。
 
+### 分场景 `/` 命令注入
+
+不同前端任务场景可通过独立 `/` 命令精确注入最小上下文，避免一次塞入全量规则或误触发黑红 Neon 视觉模板（完整索引见 [commands/INDEX.md](commands/INDEX.md)）：
+
+| 命令 | 任务场景 | 注入范围 | 视觉策略 |
+| :--- | :--- | :--- | :--- |
+| `/fe-app` | 个人新应用 / 完整功能 | `frontend-core` + `personal-frontend` | 强制个人视觉门禁 |
+| `/fe-core` | 客户 / 已有设计系统 | `frontend-core`（画像、状态、异步、运行边界） | 显式禁用个人视觉覆盖 |
+| `/fe-perf` | 性能排查与优化 | `performance.md` + `rules/INDEX.md` + 性能分级规则 | 禁用换肤，先测后改 |
+| `/fe-arch` | 组件拆分与状态架构 | `state-and-data.md` + `component-composition/` 4 条 | 禁用换肤 |
+| `/fe-ui` | 个人视觉与交互细节 | `personal-frontend` + `web-interface/` 5 条 | 强制个人视觉门禁 |
+| `/fe-async` | 竞态、幂等与宿主冷启动 | `async-lifecycle.md` + `runtime-boundaries.md` + 宿主规则 | 禁用换肤 |
+| `/fe-dom` | 原生 JS/DOM 控制台 | `frameworks.md` + `accessibility-and-input.md` + `native-dom/` 3 条 | 禁用换肤 |
+
+支持两条生效通道（单一事实源 `commands/scenes.json`）：
+
+1. **原生 `/` 命令模板**：在 `install.ps1` 中附加 `-InstallCommands`（例如 `pwsh -NoProfile -File .\scripts\install.ps1 -Target Antigravity -Mode Copy -BackupExisting -InstallCommands`），自动按目标宿主安装至 `~/.codex/prompts/`、`~/.claude/commands/` 或 `~/.gemini/config/skills/fe-*/SKILL.md`。
+2. **统一 `UserPromptSubmit` Hook**：`scripts/zyntax_runtime_hook.py` 拦截单个或组合命令（如 `/fe-perf /fe-async ...`）实时注入精确文件路径与视觉策略，未命中 `/` 命令时自动回退至 `personal-frontend` 既有启发式门禁。
+
 ### 本地运行时激活
 
 `personal-frontend/scripts/frontend_runtime_hook.py` 是面向本地 Codex `UserPromptSubmit` 生命周期的注入器。它只在个人前端任务中提醒 Agent 加载视觉 Skill，并检查像素切屏、五类按钮和默认轻触声。
@@ -98,6 +117,7 @@ Hook 配置属于宿主环境，不会随 Skill 目录自动获得信任。启�
 | 异步、竞态、取消与生命周期 | [async-lifecycle](skills/frontend-core/references/async-lifecycle.md) · [runtime-boundaries](skills/frontend-core/references/runtime-boundaries.md) |
 | 表单、校验与可访问性 | [forms-and-validation](skills/frontend-core/references/forms-and-validation.md) · [accessibility-and-input](skills/frontend-core/references/accessibility-and-input.md) |
 | 安全、权限与 API 契约 | [security-and-permissions](skills/frontend-core/references/security-and-permissions.md) · [api-contract](skills/frontend-core/references/api-contract.md) |
+| 代码级改造与性能排查 | [专项规则索引](skills/frontend-core/rules/INDEX.md) · 7 类 26 条，按技术栈、症状与影响选读 1–3 条 |
 | 性能与测试证据 | [performance](skills/frontend-core/references/performance.md) · [testing-and-verification](skills/frontend-core/references/testing-and-verification.md) |
 | 国际化、格式化与 SEO | [localization-and-seo](skills/frontend-core/references/localization-and-seo.md) |
 | 黑红 Neon 视觉语言 | [visual-style](skills/personal-frontend/references/visual-style.md) · [components](skills/personal-frontend/references/components.md) |
@@ -106,11 +126,18 @@ Hook 配置属于宿主环境，不会随 Skill 目录自动获得信任。启�
 
 ## 验证
 
+仓库校验使用 Python 3 标准库与 PowerShell。Windows PowerShell 5.1 可将 `pwsh` 换为 `powershell`，只有 `python3` 的环境用它运行下列 Python 命令。
+
 ```powershell
-pwsh -NoProfile -File .\scripts\validate.ps1
+python ./scripts/build_rule_index.py --check
+python ./scripts/build_commands.py --check
+pwsh -NoProfile -File ./scripts/validate.ps1
+python -B -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-校验内容包括：清单与目录一致、`SKILL.md` 名称和版本匹配、Apache-2.0 声明与独立许可证存在、Agent 元数据必要字段存在，以及 Skill 内所有 Markdown 相对资源可解析。
+总校验核对清单、Skill 目录、README 能力表、SKILL.md 名称与版本、Apache-2.0 声明及独立许可证、Agent 元数据和 Markdown 相对链接，并检查规则格式和索引字节是否同步。提交到 main 或向 main 提交 PR 时，CI 在 Ubuntu 运行总校验与单元测试。
+
+改动规则元数据或增删规则后，运行 `python ./scripts/build_rule_index.py --write` 重新生成索引，再运行上面的检查。省略模式时默认只读，规则和索引均使用无 BOM 的 UTF-8 与 LF 换行。
 
 ## 维护
 
@@ -123,10 +150,16 @@ pwsh -NoProfile -File .\scripts\validate.ps1
 ```text
 Zyntax/
 ├─ assets/                 深浅主题仓库标识
+├─ commands/               scenes.json、INDEX.md 与七类 /fe-* 命令模板
 ├─ skills/
 │  ├─ frontend-core/       工程规则与参考
+│  │  ├─ SKILL.md          按任务选择读取路径
+│  │  ├─ references/       工程原则与运行边界
+│  │  └─ rules/            INDEX.md 与七类专项规则
 │  └─ personal-frontend/   视觉模板与本地资产
-├─ scripts/                安装与校验
+├─ scripts/                安装、总校验、规则索引、命令生成与统一 Hook
+├─ tests/                  Hook、规则索引与命令注入单元测试
+├─ .github/workflows/      validate.yml 持续集成
 ├─ skills.json             Skill 清单与版本
 ├─ CHANGELOG.md
 ├─ LICENSE

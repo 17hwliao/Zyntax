@@ -1,11 +1,11 @@
-param(
+﻿param(
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$repoRootPath = [System.IO.Path]::GetFullPath($RepoRoot)
+$repoRootPath = (Resolve-Path -LiteralPath $RepoRoot).ProviderPath
 $manifestPath = Join-Path $repoRootPath "skills.json"
 $errors = [System.Collections.Generic.List[string]]::new()
 $pathComparison = [System.StringComparison]::Ordinal
@@ -16,6 +16,149 @@ if ([System.IO.Path]::DirectorySeparatorChar -eq '\') {
 function Add-ValidationError {
     param([string]$Message)
     $errors.Add($Message)
+}
+
+# Preserve Chinese paths and diagnostics in redirected Windows PowerShell output.
+if ([Console]::IsOutputRedirected) {
+    [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+}
+
+function Read-Utf8Text {
+    param([Parameter(Mandatory = $true)][string]$Path)
+    return [System.IO.File]::ReadAllText($Path, [System.Text.UTF8Encoding]::new($false))
+}
+
+function Test-ReadmeVersions {
+    param([string]$Path, $Skills)
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        Add-ValidationError 'README.md is missing.'
+        return
+    }
+    # Ignore example tables in fenced blocks and HTML comments.
+    $markdown = Read-Utf8Text -Path $Path
+    $markdown = [regex]::Replace($markdown, '(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*\r?$', '')
+    $markdown = [regex]::Replace($markdown, '(?s)<!--.*?-->', '')
+    $section = [regex]::Match($markdown, '(?ms)^##[ \t]+能力[ \t]*\r?\n(.*?)(?=^##[ \t]|\z)')
+    if (-not $section.Success) {
+        Add-ValidationError 'README.md: missing ## 能力 section.'
+        return
+    }
+    foreach ($skill in $Skills) {
+        $name = [regex]::Escape($skill.name)
+        $pathPattern = [regex]::Escape($skill.path + '/SKILL.md')
+        $label = '(?:`' + $name + '`|' + $name + ')'
+        $cell = '(?:\[' + $label + '\]\(' + $pathPattern + '\)|' + $label + ')'
+        # Match the visible third column, not an arbitrary trailing cell.
+        $pattern = '(?m)^\|[ \t]*' + $cell + '[ \t]*\|(?:\\\||[^|\r\n])*\|[ \t]*(`?)([^`|\s]+)\1[ \t]*\|[ \t]*\r?$'
+        $rows = [regex]::Matches($section.Groups[1].Value, $pattern)
+        if ($rows.Count -ne 1) {
+            Add-ValidationError "$($skill.name): expected one README.md version row in ## 能力."
+        }
+        elseif ($rows[0].Groups[2].Value -cne $skill.version) {
+            Add-ValidationError "$($skill.name): README.md version $($rows[0].Groups[2].Value) does not match skills.json $($skill.version)."
+        }
+    }
+}
+
+function Test-RuleIndex {
+    # -RepoRoot selects data to validate. Run the checker beside this script.
+    $ruleScript = Join-Path $PSScriptRoot 'build_rule_index.py'
+    $repoScript = Join-Path $repoRootPath (Join-Path 'scripts' 'build_rule_index.py')
+    if (-not (Test-Path -LiteralPath $ruleScript -PathType Leaf) -or
+        -not (Test-Path -LiteralPath $repoScript -PathType Leaf)) {
+        Add-ValidationError 'Missing scripts/build_rule_index.py.'
+        return
+    }
+    $ErrorActionPreference = 'Continue'
+    $pythonExe = $null
+    foreach ($command in @('python', 'python3')) {
+        $candidate = Get-Command $command -CommandType Application -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if ($candidate) {
+            & $candidate.Source -c 'import sys; sys.exit(sys.version_info.major != 3)' 2>$null
+            if ($LASTEXITCODE -eq 0) {
+                $pythonExe = $candidate.Source
+                break
+            }
+        }
+    }
+    if (-not $pythonExe) {
+        Add-ValidationError 'Rule validation requires Python 3 (python or python3 on PATH).'
+        return
+    }
+
+    # Windows PowerShell treats redirected native stderr as error records.
+    # Keep every diagnostic and use the process exit code for the verdict.
+    $previousEncoding = $env:PYTHONIOENCODING
+    try {
+        $env:PYTHONIOENCODING = [Console]::OutputEncoding.WebName
+        $output = & $pythonExe $ruleScript --repo-root $repoRootPath --check 2>&1
+        $result = $LASTEXITCODE
+    }
+    finally {
+        $env:PYTHONIOENCODING = $previousEncoding
+    }
+    if ($result -ne 0) {
+        Add-ValidationError "Rule index check failed (exit $result)."
+        foreach ($line in $output) { Add-ValidationError ([string]$line) }
+    }
+    else {
+        foreach ($line in $output) { Write-Host $line }
+    }
+}
+
+function Test-SceneCommands {
+    $cmdScript = Join-Path $PSScriptRoot 'build_commands.py'
+    $repoCommandsDir = Join-Path $repoRootPath 'commands'
+    $repoCmdScript = Join-Path $repoRootPath (Join-Path 'scripts' 'build_commands.py')
+    $repoScenes = Join-Path $repoCommandsDir 'scenes.json'
+    if (-not (Test-Path -LiteralPath $repoCommandsDir) -and
+        -not (Test-Path -LiteralPath $repoCmdScript -PathType Leaf)) {
+        return
+    }
+    if (-not (Test-Path -LiteralPath $repoScenes -PathType Leaf)) {
+        Add-ValidationError 'Missing commands/scenes.json.'
+        return
+    }
+    if (-not (Test-Path -LiteralPath $cmdScript -PathType Leaf)) {
+        Add-ValidationError 'Missing scripts/build_commands.py.'
+        return
+    }
+    $ErrorActionPreference = 'Continue'
+    $pythonExe = $null
+    foreach ($command in @('python', 'python3')) {
+        $candidate = Get-Command $command -CommandType Application -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if ($candidate) {
+            & $candidate.Source -c 'import sys; sys.exit(sys.version_info.major != 3)' 2>$null
+            if ($LASTEXITCODE -eq 0) {
+                $pythonExe = $candidate.Source
+                break
+            }
+        }
+    }
+    if (-not $pythonExe) {
+        Add-ValidationError 'Command validation requires Python 3 (python or python3 on PATH).'
+        return
+    }
+
+    $previousEncoding = $env:PYTHONIOENCODING
+    try {
+        $env:PYTHONIOENCODING = [Console]::OutputEncoding.WebName
+        $output = & $pythonExe $cmdScript --repo-root $repoRootPath --check 2>&1
+        $result = $LASTEXITCODE
+    }
+    finally {
+        $env:PYTHONIOENCODING = $previousEncoding
+    }
+    if ($result -ne 0) {
+        Add-ValidationError "Scene command check failed (exit $result)."
+        foreach ($line in $output) { Add-ValidationError ([string]$line) }
+    }
+    else {
+        foreach ($line in $output) { Write-Host $line }
+    }
 }
 
 function Test-PathWithin {
@@ -44,7 +187,7 @@ function Test-MarkdownLinks {
         [Parameter(Mandatory = $true)][string]$SkillName
     )
 
-    $content = Get-Content -LiteralPath $DocumentPath -Raw
+    $content = Read-Utf8Text -Path $DocumentPath
     $linkMatches = [regex]::Matches($content, "\]\(([^)]+)\)")
     $documentDirectory = Split-Path -Parent $DocumentPath
 
@@ -60,7 +203,7 @@ function Test-MarkdownLinks {
 
         $pathOnly = ($link -split "#", 2)[0]
         try {
-            $pathOnly = [System.Uri]::UnescapeDataString($pathOnly).Replace("/", "\")
+            $pathOnly = [System.Uri]::UnescapeDataString($pathOnly).Replace([char]'/', [System.IO.Path]::DirectorySeparatorChar)
         }
         catch {
             Add-ValidationError "${SkillName}: cannot parse relative link: $link"
@@ -86,19 +229,21 @@ if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
     throw "Cannot find skill manifest: $manifestPath"
 }
 
-$manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+$manifest = Read-Utf8Text -Path $manifestPath | ConvertFrom-Json
 $licensePath = Join-Path $repoRootPath "LICENSE"
+$license = ''
 
 if (-not (Test-Path -LiteralPath $licensePath -PathType Leaf)) {
     Add-ValidationError "Root LICENSE is missing."
 }
 if (Test-Path -LiteralPath $licensePath -PathType Leaf) {
-    $license = Get-Content -LiteralPath $licensePath -Raw
+    $license = Read-Utf8Text -Path $licensePath
     if ($license -notmatch "Apache License" -or $license -notmatch "Version 2\.0, January 2004") {
         Add-ValidationError "Root LICENSE is not Apache License 2.0 text."
     }
 }
 
+Test-ReadmeVersions -Path (Join-Path $repoRootPath 'README.md') -Skills $manifest.skills
 $declaredNames = @()
 $seenNames = @{}
 
@@ -135,19 +280,18 @@ foreach ($skill in $manifest.skills) {
 
     $skillFile = Join-Path $skillPath "SKILL.md"
     $localLicense = Join-Path $skillPath "LICENSE"
-    $agentFile = Join-Path $skillPath "agents\openai.yaml"
+    $agentFile = Join-Path $skillPath (Join-Path "agents" "openai.yaml")
 
     if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) {
         Add-ValidationError "${name}: SKILL.md is missing."
-        continue
     }
     if (-not (Test-Path -LiteralPath $localLicense -PathType Leaf)) {
         Add-ValidationError "${name}: standalone LICENSE is missing."
     }
     if (Test-Path -LiteralPath $localLicense -PathType Leaf) {
-        $localLicenseText = Get-Content -LiteralPath $localLicense -Raw
+        $localLicenseText = Read-Utf8Text -Path $localLicense
         if (
-            $localLicenseText.Trim() -cne $license.Trim() -or
+            ($license -and $localLicenseText.Trim() -cne $license.Trim()) -or
             $localLicenseText -notmatch "Apache License" -or
             $localLicenseText -notmatch "Version 2\.0, January 2004"
         ) {
@@ -158,7 +302,7 @@ foreach ($skill in $manifest.skills) {
         Add-ValidationError "${name}: agents/openai.yaml is missing."
     }
     if (Test-Path -LiteralPath $agentFile -PathType Leaf) {
-        $agentContent = Get-Content -LiteralPath $agentFile -Raw
+        $agentContent = Read-Utf8Text -Path $agentFile
         if (
             $agentContent -notmatch "(?m)^interface:" -or
             $agentContent -notmatch "(?m)^\s{2}display_name:" -or
@@ -168,7 +312,8 @@ foreach ($skill in $manifest.skills) {
         }
     }
 
-    $content = Get-Content -LiteralPath $skillFile -Raw
+    if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) { continue }
+    $content = Read-Utf8Text -Path $skillFile
     $nameMatch = [regex]::Match($content, '(?m)^name:\s*([^\r\n]+)')
     $versionMatch = [regex]::Match(
         $content,
@@ -216,6 +361,9 @@ if (Test-Path -LiteralPath $skillsDirectory -PathType Container) {
         }
     }
 }
+
+Test-RuleIndex
+Test-SceneCommands
 
 if ($errors.Count -gt 0) {
     Write-Host "Zyntax validation failed:" -ForegroundColor Red

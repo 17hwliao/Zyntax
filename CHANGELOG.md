@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15
+
+- frontend-core 1.1.0 新增七类共 26 条专项规则、六级性能影响表和按需读取索引，覆盖 React、Next.js、组件组合、渲染、Web 交互、桌面与移动宿主、原生 DOM。
+- 新增分场景 `/` 命令注入体系（`/fe-app`、`/fe-core`、`/fe-perf`、`/fe-arch`、`/fe-ui`、`/fe-async`、`/fe-dom`）：基于 `commands/scenes.json` 单一事实源，提供 `scripts/build_commands.py` 命令模板生成、`scripts/zyntax_runtime_hook.py` 统一 `UserPromptSubmit` Hook 路由及 `scripts/install.ps1 -InstallCommands` 多宿主安装。
+- 新增零依赖规则校验与索引生成脚本、单元测试和 Ubuntu CI。总校验统一按 UTF-8 读取，适配跨平台路径并检查 README 版本与索引同步。
+- README 中 personal-frontend 版本更正为 2.1.1，视觉模板和运行时 Hook 保持原样。
+
 ## 2026-12-09
 
 - personal-frontend 2.1.1：同步运行时门禁与视觉规范，新增零依赖 Hook 单元测试。

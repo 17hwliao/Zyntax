@@ -14,6 +14,8 @@
 
 ## React
 
+首包问题查[条件加载](../rules/react-performance/bundle-conditional-lazy-load.md)，组件接口复杂时查[显式变体](../rules/component-composition/comp-avoid-boolean-props.md)和[复合组件](../rules/component-composition/comp-compound-components.md)。
+
 - 组件渲染、Effect、事件和异步回调的职责分开；Error Boundary 捕获渲染子树错误，不捕获普通事件和异步回调。
 - Effect 的 setup/cleanup 对称；StrictMode 双执行不能造成重复订阅或写入。
 - 依赖数组表达闭包契约；不要用禁用 lint 掩盖不稳定引用。
@@ -22,6 +24,8 @@
 - React Compiler/自动 memo 不改变状态归属和异步身份设计。
 
 ## Next.js
+
+服务端等待查[并行与流式边界](../rules/nextjs-performance/next-server-parallel-streaming.md)，跨端载荷查[最小视图字段](../rules/nextjs-performance/next-minimize-rsc-serialization.md)。
 
 - 区分 Server/Client Component、Server Action、Route Handler 和客户端请求。
 - 不在客户端组件中泄露服务端密钥；环境变量按公开前缀规则使用。
@@ -56,9 +60,15 @@
 
 ## 原生/轻量栈
 
+控制台按需查[批量读写](../rules/native-dom/dom-batch-updates-no-thrashing.md)、[事件委托](../rules/native-dom/dom-delegation-and-cleanup.md)与[表格焦点](../rules/native-dom/dom-safe-text-and-table-perf.md)。
+
 - 使用语义 HTML 和原生表单能力；手写 DOM 更新时集中管理创建/销毁。
 - 事件委托注意目标匹配和清理；不要用 `innerHTML` 渲染不可信内容。
 - 路由、状态和请求能力不足时再引入小库，不默认上大型框架。
+
+## 桌面与移动宿主
+
+Electron 窗口或 Capacitor WebView 先确认宿主事件语义，再查[启动与恢复](../rules/desktop-mobile-runtime/host-lifecycle-init-race.md)、[桥接背压](../rules/desktop-mobile-runtime/host-ipc-batch-and-backpressure.md)及[宿主变体](../rules/component-composition/comp-decouple-host-variants.md)。
 
 ## 通用规则
 
