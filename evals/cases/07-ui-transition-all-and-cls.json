@@ -1,0 +1,39 @@
+{
+  "id": "ui-transition-all-and-cls",
+  "title": "过渡属性、数字稳定性与减弱动效",
+  "command": "fe-ui",
+  "prompt": "/fe-ui 修复计数器数字跳动，收窄 transition 并适配减少动态效果。",
+  "expectedFiles": [
+    "skills/frontend-core/rules/web-interface/ui-no-transition-all-interruptible.md",
+    "skills/frontend-core/rules/web-interface/ui-tabular-nums-layout-stability.md",
+    "skills/personal-frontend/references/visual-gate-checklist.md"
+  ],
+  "buggyCode": ".count { transition: all 300ms; }",
+  "referenceSolution": ".count { transition: opacity 150ms; font-variant-numeric: tabular-nums; }\n@media (prefers-reduced-motion: reduce) {\n  .count { transition: none; }\n}",
+  "rubric": [
+    {
+      "id": "no-all",
+      "description": "禁用 transition: all",
+      "kind": "must_not_match",
+      "pattern": "(?i)transition(?:-property)?\\s*:[^;{}]*\\ball\\b"
+    },
+    {
+      "id": "targeted",
+      "description": "限定过渡属性",
+      "kind": "must_match",
+      "pattern": "transition\\s*:\\s*(?:opacity|transform|color)\\b"
+    },
+    {
+      "id": "digits",
+      "description": "采用等宽数字",
+      "kind": "must_match",
+      "pattern": "\\btabular-nums\\b"
+    },
+    {
+      "id": "motion",
+      "description": "减少动态效果时关闭过渡",
+      "kind": "must_match",
+      "pattern": "prefers-reduced-motion\\s*:\\s*reduce[\\s\\S]*transition\\s*:\\s*none"
+    }
+  ]
+}

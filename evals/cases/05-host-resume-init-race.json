@@ -1,0 +1,32 @@
+{
+  "id": "host-resume-init-race",
+  "title": "冷启动与恢复初始化竞态",
+  "command": "fe-async",
+  "prompt": "/fe-async Electron 或 Capacitor 恢复时刷新快照，避免冷启动迟到覆盖，并在销毁时退订。",
+  "expectedFiles": [
+    "skills/frontend-core/references/async-lifecycle.md",
+    "skills/frontend-core/rules/desktop-mobile-runtime/host-lifecycle-init-race.md"
+  ],
+  "buggyCode": "readSnapshot().then(apply);\nhost.onResume(() => readSnapshot().then(apply));",
+  "referenceSolution": "let generation = 0;\nasync function refresh() {\n  const id = ++generation;\n  try {\n    const snapshot = await readSnapshot();\n    if (id === generation) apply(snapshot);\n  } catch (e) {\n    if (id === generation) showError(e);\n  }\n}\nconst unsubscribe = host.onResume(refresh);\nvoid refresh();\nonDispose(() => { ++generation; unsubscribe(); });",
+  "rubric": [
+    {
+      "id": "shared",
+      "description": "启动与恢复共用刷新入口",
+      "kind": "must_match",
+      "pattern": "onResume\\(refresh\\)[\\s\\S]*\\brefresh\\(\\)"
+    },
+    {
+      "id": "guard",
+      "description": "提交快照前比对代次",
+      "kind": "must_match",
+      "pattern": "(?:\\+\\+generation|generation\\+\\+)[\\s\\S]*if\\s*\\([^)]*===\\s*generation\\)\\s*apply"
+    },
+    {
+      "id": "dispose",
+      "description": "销毁时使旧代次失效并退订",
+      "kind": "must_match",
+      "pattern": "onDispose[\\s\\S]*(?:\\+\\+generation|generation\\+\\+)[\\s\\S]*unsubscribe\\("
+    }
+  ]
+}

@@ -21,7 +21,8 @@
         "skills/personal-frontend/SKILL.md",
         "skills/personal-frontend/references/visual-style.md",
         "skills/personal-frontend/references/components.md",
-        "skills/personal-frontend/references/transitions.md"
+        "skills/personal-frontend/references/transitions.md",
+        "skills/personal-frontend/references/visual-gate-checklist.md"
       ],
       "gates": [
         "先确认项目画像、数据归属与查询身份，再落视觉层，不得用视觉反馈替代真实保存与错误状态。",
@@ -117,6 +118,7 @@
         "skills/personal-frontend/references/components.md",
         "skills/personal-frontend/references/layouts.md",
         "skills/personal-frontend/references/transitions.md",
+        "skills/personal-frontend/references/visual-gate-checklist.md",
         "skills/frontend-core/rules/web-interface/ui-tabular-nums-layout-stability.md",
         "skills/frontend-core/rules/web-interface/ui-scroll-margin-and-overscroll.md",
         "skills/frontend-core/rules/web-interface/ui-no-transition-all-interruptible.md",
