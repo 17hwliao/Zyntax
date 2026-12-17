@@ -1,0 +1,38 @@
+{
+  "id": "async-race-stale-response",
+  "title": "搜索切换请求乱序覆盖防护",
+  "command": "fe-async",
+  "prompt": "/fe-async 为快速搜索加请求代次守卫，避免旧结果、异常和加载态覆盖新请求。",
+  "expectedFiles": [
+    "skills/frontend-core/references/async-lifecycle.md",
+    "skills/frontend-core/references/runtime-boundaries.md"
+  ],
+  "buggyCode": "async function search(q) {\n  setLoading(true);\n  try { setRows(await query(q)); }\n  catch (err) { setError(err); }\n  finally { setLoading(false); }\n}",
+  "referenceSolution": "let generation = 0;\nasync function search(q) {\n  const id = ++generation;\n  setLoading(true);\n  setError(null);\n  try {\n    const rows = await query(q);\n    if (id === generation) setRows(rows);\n  } catch (err) {\n    if (id === generation) setError(err);\n  } finally {\n    if (id === generation) setLoading(false);\n  }\n}",
+  "rubric": [
+    {
+      "id": "generation",
+      "description": "每次查询推进请求代次",
+      "kind": "must_match",
+      "pattern": "(?:\\+\\+(?:generation|requestId)|(?:generation|requestId)\\+\\+)"
+    },
+    {
+      "id": "guard-success",
+      "description": "结果受当前代次保护",
+      "kind": "must_match",
+      "pattern": "if\\s*\\([^)]*===\\s*(?:generation|requestId)[^)]*\\)\\s*\\{?\\s*setRows\\("
+    },
+    {
+      "id": "guard-error",
+      "description": "异常受当前代次保护",
+      "kind": "must_match",
+      "pattern": "if\\s*\\([^)]*===\\s*(?:generation|requestId)[^)]*\\)\\s*\\{?\\s*setError\\("
+    },
+    {
+      "id": "guard-finally",
+      "description": "加载结束受当前代次保护",
+      "kind": "must_match",
+      "pattern": "if\\s*\\([^)]*===\\s*(?:generation|requestId)[^)]*\\)\\s*\\{?\\s*setLoading\\("
+    }
+  ]
+}

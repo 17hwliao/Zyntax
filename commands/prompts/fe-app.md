@@ -19,6 +19,7 @@ argument-hint: "<功能目标或页面描述>"
 - `~/.codex/skills/personal-frontend/references/visual-style.md`
 - `~/.codex/skills/personal-frontend/references/components.md`
 - `~/.codex/skills/personal-frontend/references/transitions.md`
+- `~/.codex/skills/personal-frontend/references/visual-gate-checklist.md`
 
 ## 视觉策略
 

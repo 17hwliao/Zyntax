@@ -1,0 +1,32 @@
+{
+  "id": "comp-boolean-prop-explosion",
+  "title": "互斥布尔属性改为显式变体",
+  "command": "fe-arch",
+  "prompt": "/fe-arch 把卡片 compact、editing、preview 三个互斥开关重构为类型安全的显式变体。",
+  "expectedFiles": [
+    "skills/frontend-core/rules/component-composition/comp-avoid-boolean-props.md",
+    "skills/frontend-core/rules/component-composition/comp-compound-components.md"
+  ],
+  "buggyCode": "type Props = { compact: boolean; editing: boolean; preview: boolean };\nconst Card = (p: Props) => p.compact ? <Mini/> : p.editing ? <Editor/> : <Preview/>;",
+  "referenceSolution": "type Props = { variant: 'compact' | 'editing' | 'preview' };\nfunction Card({variant}: Props) {\n  const View = {compact: Mini, editing: Editor, preview: Preview}[variant];\n  return <View/>;\n}",
+  "rubric": [
+    {
+      "id": "no-booleans",
+      "description": "移除互斥布尔开关",
+      "kind": "must_not_match",
+      "pattern": "\\b(?:compact|editing|preview)\\??\\s*:\\s*boolean"
+    },
+    {
+      "id": "variant",
+      "description": "显式声明三选一变体",
+      "kind": "must_match",
+      "pattern": "(?:variant|mode)\\s*:\\s*['\"]\\w+['\"](?:\\s*\\|\\s*['\"]\\w+['\"]){2}"
+    },
+    {
+      "id": "render",
+      "description": "按变体选择视图",
+      "kind": "must_match",
+      "pattern": "\\[(?:variant|mode)\\]|switch\\s*\\(\\s*(?:variant|mode)|(?:variant|mode)\\s*==="
+    }
+  ]
+}

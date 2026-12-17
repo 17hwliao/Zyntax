@@ -1,0 +1,32 @@
+{
+  "id": "dom-innerhtml-focus-loss",
+  "title": "安全更新表格并保留焦点",
+  "command": "fe-dom",
+  "prompt": "/fe-dom 原生表格刷新时仅更新已有行的名称单元格，防止 XSS，保留同一行输入框的焦点和选区。",
+  "expectedFiles": [
+    "skills/frontend-core/rules/native-dom/dom-safe-text-and-table-perf.md",
+    "skills/frontend-core/references/accessibility-and-input.md"
+  ],
+  "buggyCode": "table.innerHTML = rows.map(r => '<tr><td>' + r.name + '</td><td><input></td></tr>').join('');",
+  "referenceSolution": "for (const row of rows) {\n  const tr = rowsById.get(row.id);\n  if (tr) tr.querySelector('.name').textContent = row.name;\n}",
+  "rubric": [
+    {
+      "id": "no-rebuild",
+      "description": "禁止 HTML 拼接和整表重建",
+      "kind": "must_not_match",
+      "pattern": "\\b(?:innerHTML|outerHTML|replaceChildren|insertAdjacentHTML)\\b"
+    },
+    {
+      "id": "key",
+      "description": "按行标识复用节点",
+      "kind": "must_match",
+      "pattern": "\\.get\\(\\s*\\w+\\.id\\s*\\)|querySelector\\([^)]*data-id"
+    },
+    {
+      "id": "text",
+      "description": "只写文本节点",
+      "kind": "must_match",
+      "pattern": "\\.textContent\\s*=|createTextNode\\("
+    }
+  ]
+}

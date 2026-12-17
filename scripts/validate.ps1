@@ -61,46 +61,44 @@ function Test-ReadmeVersions {
     }
 }
 
-function Test-RuleIndex {
-    # -RepoRoot selects data to validate. Run the checker beside this script.
-    $ruleScript = Join-Path $PSScriptRoot 'build_rule_index.py'
-    $repoScript = Join-Path $repoRootPath (Join-Path 'scripts' 'build_rule_index.py')
-    if (-not (Test-Path -LiteralPath $ruleScript -PathType Leaf) -or
-        -not (Test-Path -LiteralPath $repoScript -PathType Leaf)) {
-        Add-ValidationError 'Missing scripts/build_rule_index.py.'
+function Invoke-PythonCheck {
+    param([string]$Label, [string]$ScriptPath, [string[]]$Arguments)
+
+    if (-not (Test-Path -LiteralPath $ScriptPath -PathType Leaf)) {
+        Add-ValidationError "Missing checker: $ScriptPath"
         return
     }
     $ErrorActionPreference = 'Continue'
-    $pythonExe = $null
-    foreach ($command in @('python', 'python3')) {
-        $candidate = Get-Command $command -CommandType Application -ErrorAction SilentlyContinue |
-            Select-Object -First 1
-        if ($candidate) {
-            & $candidate.Source -c 'import sys; sys.exit(sys.version_info.major != 3)' 2>$null
-            if ($LASTEXITCODE -eq 0) {
-                $pythonExe = $candidate.Source
-                break
+    if (-not $script:pythonExe) {
+        foreach ($command in @('python', 'python3')) {
+            $candidate = Get-Command $command -CommandType Application -ErrorAction SilentlyContinue |
+                Select-Object -First 1
+            if ($candidate) {
+                & $candidate.Source -B -c 'import sys; sys.exit(sys.version_info.major != 3)' 2>$null
+                if ($LASTEXITCODE -eq 0) {
+                    $script:pythonExe = $candidate.Source
+                    break
+                }
             }
         }
     }
-    if (-not $pythonExe) {
-        Add-ValidationError 'Rule validation requires Python 3 (python or python3 on PATH).'
+    if (-not $script:pythonExe) {
+        Add-ValidationError "$Label requires Python 3 (python or python3 on PATH)."
         return
     }
 
-    # Windows PowerShell treats redirected native stderr as error records.
-    # Keep every diagnostic and use the process exit code for the verdict.
+    # Windows PowerShell wraps redirected native stderr as error records.
     $previousEncoding = $env:PYTHONIOENCODING
     try {
         $env:PYTHONIOENCODING = [Console]::OutputEncoding.WebName
-        $output = & $pythonExe $ruleScript --repo-root $repoRootPath --check 2>&1
+        $output = & $script:pythonExe -B $ScriptPath @Arguments 2>&1
         $result = $LASTEXITCODE
     }
     finally {
         $env:PYTHONIOENCODING = $previousEncoding
     }
     if ($result -ne 0) {
-        Add-ValidationError "Rule index check failed (exit $result)."
+        Add-ValidationError "$Label check failed (exit $result)."
         foreach ($line in $output) { Add-ValidationError ([string]$line) }
     }
     else {
@@ -108,56 +106,44 @@ function Test-RuleIndex {
     }
 }
 
-function Test-SceneCommands {
-    $cmdScript = Join-Path $PSScriptRoot 'build_commands.py'
-    $repoCommandsDir = Join-Path $repoRootPath 'commands'
-    $repoCmdScript = Join-Path $repoRootPath (Join-Path 'scripts' 'build_commands.py')
-    $repoScenes = Join-Path $repoCommandsDir 'scenes.json'
-    if (-not (Test-Path -LiteralPath $repoCommandsDir) -and
-        -not (Test-Path -LiteralPath $repoCmdScript -PathType Leaf)) {
+# -RepoRoot selects data only. Never run a checker supplied by the target.
+$script:pythonExe = $null
+$checkArgs = @('--repo-root', $repoRootPath, '--check')
+
+function Test-RuleIndex {
+    if (-not (Test-Path -LiteralPath (Join-Path $repoRootPath 'scripts/build_rule_index.py') -PathType Leaf)) {
+        Add-ValidationError 'Missing scripts/build_rule_index.py.'
         return
     }
-    if (-not (Test-Path -LiteralPath $repoScenes -PathType Leaf)) {
+    Invoke-PythonCheck 'Rule index' (Join-Path $PSScriptRoot 'build_rule_index.py') $checkArgs
+}
+
+function Test-SceneCommands {
+    if (-not (Test-Path -LiteralPath (Join-Path $repoRootPath 'commands')) -and
+        -not (Test-Path -LiteralPath (Join-Path $repoRootPath 'scripts/build_commands.py') -PathType Leaf)) {
+        return
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $repoRootPath 'commands/scenes.json') -PathType Leaf)) {
         Add-ValidationError 'Missing commands/scenes.json.'
         return
     }
-    if (-not (Test-Path -LiteralPath $cmdScript -PathType Leaf)) {
-        Add-ValidationError 'Missing scripts/build_commands.py.'
-        return
-    }
-    $ErrorActionPreference = 'Continue'
-    $pythonExe = $null
-    foreach ($command in @('python', 'python3')) {
-        $candidate = Get-Command $command -CommandType Application -ErrorAction SilentlyContinue |
-            Select-Object -First 1
-        if ($candidate) {
-            & $candidate.Source -c 'import sys; sys.exit(sys.version_info.major != 3)' 2>$null
-            if ($LASTEXITCODE -eq 0) {
-                $pythonExe = $candidate.Source
-                break
-            }
-        }
-    }
-    if (-not $pythonExe) {
-        Add-ValidationError 'Command validation requires Python 3 (python or python3 on PATH).'
-        return
-    }
+    Invoke-PythonCheck 'Scene command' (Join-Path $PSScriptRoot 'build_commands.py') $checkArgs
+}
 
-    $previousEncoding = $env:PYTHONIOENCODING
-    try {
-        $env:PYTHONIOENCODING = [Console]::OutputEncoding.WebName
-        $output = & $pythonExe $cmdScript --repo-root $repoRootPath --check 2>&1
-        $result = $LASTEXITCODE
+function Test-Evals {
+    if (Test-Path -LiteralPath (Join-Path $repoRootPath 'evals')) {
+        Invoke-PythonCheck 'Eval' (Join-Path $PSScriptRoot 'run_evals.py') $checkArgs
     }
-    finally {
-        $env:PYTHONIOENCODING = $previousEncoding
-    }
-    if ($result -ne 0) {
-        Add-ValidationError "Scene command check failed (exit $result)."
-        foreach ($line in $output) { Add-ValidationError ([string]$line) }
-    }
-    else {
-        foreach ($line in $output) { Write-Host $line }
+}
+
+function Test-VisualGateStarter {
+    $relative = 'skills/personal-frontend/scripts/check_visual_gate.py'
+    $assets = Join-Path $repoRootPath 'skills/personal-frontend/assets'
+    $starter = Join-Path $assets 'starter'
+    if ((Test-Path -LiteralPath $starter -PathType Container) -and
+        (Test-Path -LiteralPath (Join-Path $repoRootPath $relative) -PathType Leaf)) {
+        $checker = Join-Path (Split-Path -Parent $PSScriptRoot) $relative
+        Invoke-PythonCheck 'Visual gate' $checker @('--target', $starter, '--tokens', (Join-Path $assets 'tokens.css'))
     }
 }
 
@@ -364,6 +350,8 @@ if (Test-Path -LiteralPath $skillsDirectory -PathType Container) {
 
 Test-RuleIndex
 Test-SceneCommands
+Test-Evals
+Test-VisualGateStarter
 
 if ($errors.Count -gt 0) {
     Write-Host "Zyntax validation failed:" -ForegroundColor Red

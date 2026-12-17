@@ -16,5 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate skills and rule index
         run: pwsh -NoProfile -File ./scripts/validate.ps1
+      - name: Preview Python skill and command installation
+        run: python3 ./scripts/install.py --target custom --skills-root /tmp/zyntax-ci-install --mode copy --install-commands --dry-run
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -p "test_*.py" -v

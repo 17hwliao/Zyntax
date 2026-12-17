@@ -2,7 +2,7 @@
 name: personal-frontend
 description: "在用户个人项目或明确要求黑红 Neon 视觉模板时，生成或重构网页与 Web 应用界面；强制像素网格切屏、五类按钮与默认按钮轻触声。不用于客户品牌、已有设计系统或纯工程任务。通用状态、异步、安全与测试约束由 frontend-core 负责。"
 metadata:
-  version: "2.1.1"
+  version: "2.2.0"
 license: "Apache-2.0"
 ---
 
@@ -38,6 +38,8 @@ license: "Apache-2.0"
 ## 强制视觉交付门禁
 
 本门禁适用于新建个人 Web 应用、网站或对视觉层进行实质改版。用户明确要求“不要切屏／不要声音”，或客户品牌、既有设计系统优先时，按明确要求执行并记录例外；不能因为实现麻烦或时间紧而静默降级。
+
+先按[视觉门禁清单](references/visual-gate-checklist.md)运行[静态检查脚本](scripts/check_visual_gate.py)，传入 `--target` 源码目录和可选的 `--tokens` 文件。单视图可加 `--single-view`，自动化可加 `--json`。五项静态结果不能替代实际交互、安全验证与 320–430px 几何测量。
 
 ### 路由与切屏
 

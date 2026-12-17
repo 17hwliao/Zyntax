@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="#能力"><img alt="Two Codex skills" src="https://img.shields.io/badge/Codex-2_skills-e63946?style=flat&amp;labelColor=080b11" /></a>
-  <a href="#快速开始"><img alt="PowerShell 7 or later" src="https://img.shields.io/badge/PowerShell-7%2B-e63946?style=flat&amp;labelColor=080b11" /></a>
+  <a href="#快速开始"><img alt="Python 3" src="https://img.shields.io/badge/Python-3-e63946?style=flat&amp;labelColor=080b11" /></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-e63946?style=flat&amp;labelColor=080b11" /></a>
 </p>
 
@@ -40,7 +40,7 @@ Zyntax 不试图封装所有前端框架，也不把审美当成工程正确性�
 | Skill | 解决的问题 | 当前版本 |
 | :--- | :--- | :--- |
 | [`frontend-core`](skills/frontend-core/SKILL.md) | 面向真实前端应用：先确认项目画像与数据契约，再约束状态、异步回调、表单、安全、权限、可访问性、性能和测试验收。 | `1.1.0` |
-| [`personal-frontend`](skills/personal-frontend/SKILL.md) | 面向个人项目：以黑红 Neon 为默认，提供语义 tokens、Bento 布局、五类按钮、强制像素网格切屏、动效和固定按钮轻触声。 | `2.1.1` |
+| [`personal-frontend`](skills/personal-frontend/SKILL.md) | 面向个人项目：以黑红 Neon 为默认，提供语义 tokens、Bento 布局、五类按钮、强制像素网格切屏、动效和固定按钮轻触声。 | `2.2.0` |
 
 两者的边界是刻意分开的：
 
@@ -50,26 +50,38 @@ Zyntax 不试图封装所有前端框架，也不把审美当成工程正确性�
 
 ## 快速开始
 
-需要 Git 与 PowerShell 7。安装脚本默认在 Windows 上使用 Junction，把两个 Skill 链接到 `~/.codex/skills`；仓库中的后续修改会直接生效。
+使用 Git 获取源码。Windows、macOS 和 Linux 可直接用 Python 3 标准库安装，无需 PowerShell 7。若系统提供的是 `python3`，将下方 `python` 换为 `python3`。
 
-```powershell
+```sh
 git clone https://github.com/17hwliao/Zyntax.git
-Set-Location .\Zyntax
-
-# 先预览将执行的操作
-pwsh -NoProfile -File .\scripts\install.ps1 -WhatIf
-
-# 同名 Skill 已存在时，备份后再安装
-pwsh -NoProfile -File .\scripts\install.ps1 -BackupExisting
+cd Zyntax
+python scripts/install.py --install-commands --dry-run
+python scripts/install.py --install-commands
 ```
 
-已有目录会被移动到 `~/.codex/skill-backups/<时间戳>/`，脚本不会静默覆盖或删除。其他平台或只需要普通副本时：
+| `--target` | 默认 Skill 目录 | 默认模式 | 加 `--install-commands` 后的命令位置 |
+| --- | --- | --- | --- |
+| `codex`（默认） | `~/.codex/skills` | Windows Junction，其他平台符号链接 | `~/.codex/prompts/fe-*.md` |
+| `antigravity` | `~/.gemini/config/skills` | 复制 | 每个命令单独安装为 `fe-*/SKILL.md` |
+| `claude` | `~/.claude/skills` | 复制 | `~/.claude/commands/fe-*.md` |
+| `custom` | 必填 `--skills-root` | 复制 | Skill 目录旁的 `commands/fe-*.md` |
+
+Codex 链接随仓库修改生效，也可指定 `--mode copy`。其他宿主只支持独立复制，自动改写 Skill 和命令里的宿主路径。预演会检查冲突，不写文件。已有同名目标需显式加 `--backup-existing`，原件移到 Skill 目录旁的 `skill-backups/YYYYMMDD-HHMMSS/`，安装失败时回滚。同源链接会跳过。
+
+```sh
+python scripts/install.py --target claude --install-commands
+python scripts/install.py --target antigravity --install-commands
+python scripts/install.py --target custom --skills-root ./my-host/skills --dry-run
+```
+
+也可使用原有的 PowerShell 7 安装器。非 Codex 宿主需显式使用 `-Mode Copy`，自定义目录使用 `-Target Custom -SkillsRoot <目录>`。
 
 ```powershell
-pwsh -NoProfile -File .\scripts\install.ps1 -Mode Copy -BackupExisting
+pwsh -NoProfile -File ./scripts/install.ps1 -WhatIf
+pwsh -NoProfile -File ./scripts/install.ps1 -Target Claude -Mode Copy -InstallCommands -BackupExisting
 ```
 
-安装后可在 Codex 中分别调用 `$frontend-core` 与 `$personal-frontend`。本仓库当前采用源码分发，不提供 Release 安装包；本地 Skill 安装与仓库校验是两件独立的事。
+安装后可在 Codex 调用 `$frontend-core` 与 `$personal-frontend`。安装不会自动注册或信任 Hook。
 
 ### 分场景 `/` 命令注入
 
@@ -87,7 +99,7 @@ pwsh -NoProfile -File .\scripts\install.ps1 -Mode Copy -BackupExisting
 
 支持两条生效通道（单一事实源 `commands/scenes.json`）：
 
-1. **原生 `/` 命令模板**：在 `install.ps1` 中附加 `-InstallCommands`（例如 `pwsh -NoProfile -File .\scripts\install.ps1 -Target Antigravity -Mode Copy -BackupExisting -InstallCommands`），自动按目标宿主安装至 `~/.codex/prompts/`、`~/.claude/commands/` 或 `~/.gemini/config/skills/fe-*/SKILL.md`。
+1. **原生命令模板**按快速开始中的宿主规则安装，使用 Python 的 `--install-commands` 或 PowerShell 的 `-InstallCommands`。
 2. **统一 `UserPromptSubmit` Hook**：`scripts/zyntax_runtime_hook.py` 拦截单个或组合命令（如 `/fe-perf /fe-async ...`）实时注入精确文件路径与视觉策略，未命中 `/` 命令时自动回退至 `personal-frontend` 既有启发式门禁。
 
 ### 本地运行时激活
@@ -131,11 +143,15 @@ Hook 配置属于宿主环境，不会随 Skill 目录自动获得信任。启�
 ```powershell
 python ./scripts/build_rule_index.py --check
 python ./scripts/build_commands.py --check
+python -B ./scripts/run_evals.py --check
+python -B ./skills/personal-frontend/scripts/check_visual_gate.py --target ./skills/personal-frontend/assets/starter --tokens ./skills/personal-frontend/assets/tokens.css
 pwsh -NoProfile -File ./scripts/validate.ps1
 python -B -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-总校验核对清单、Skill 目录、README 能力表、SKILL.md 名称与版本、Apache-2.0 声明及独立许可证、Agent 元数据和 Markdown 相对链接，并检查规则格式和索引字节是否同步。提交到 main 或向 main 提交 PR 时，CI 在 Ubuntu 运行总校验与单元测试。
+总校验核对清单、Skill 目录、README 能力表、SKILL.md 名称与版本、Apache-2.0 声明及独立许可证、Agent 元数据和 Markdown 相对链接，并检查规则格式和索引字节是否同步。总校验还覆盖命令同步、[八个离线评测用例](evals/README.md)与[五项视觉初筛](skills/personal-frontend/references/visual-gate-checklist.md)。提交到 main 或向 main 提交 PR 时，Ubuntu CI 运行总校验、安装预演与单元测试。
+
+用 `python scripts/run_evals.py --list` 查看用例，使用 `python scripts/run_evals.py --grade candidate.js --case async-race-stale-response --json` 评分。评分只检查文本特征。视觉脚本可指定外部源码目录，单视图可加 `--single-view`。静态检查不能替代交互、安全与 320–430px 真机几何验收。
 
 改动规则元数据或增删规则后，运行 `python ./scripts/build_rule_index.py --write` 重新生成索引，再运行上面的检查。省略模式时默认只读，规则和索引均使用无 BOM 的 UTF-8 与 LF 换行。
 
@@ -144,21 +160,24 @@ python -B -m unittest discover -s tests -p "test_*.py" -v
 - `main` 是唯一长期集成分支，同时承载两个 Skill，避免视觉与工程约束分开漂移。
 - 日常改动使用短分支，例如 `core/async-cancellation`、`visual/mobile-table`。
 - 版本号在 `skills.json` 与各自 `SKILL.md` 中同步维护；两个 Skill 独立演进。
-- 版本标签预留为 `frontend-core-vX.Y.Z` 与 `personal-frontend-vX.Y.Z`。当前未创建 Release 或远端版本标签，README 不把计划写成已发布。
+- 版本标签采用 `frontend-core-vX.Y.Z` 与 `personal-frontend-vX.Y.Z` 命名，两个 Skill 随对应 GitHub Release 独立发布。
 - 不建立长期 `frontend-core` / `personal-frontend` 双主分支；两个 Skill 需要在同一工作区一起验证。
 
 ```text
 Zyntax/
 ├─ assets/                 深浅主题仓库标识
 ├─ commands/               scenes.json、INDEX.md 与七类 /fe-* 命令模板
+├─ evals/                  评测说明与 cases/ 八个正反例
 ├─ skills/
 │  ├─ frontend-core/       工程规则与参考
 │  │  ├─ SKILL.md          按任务选择读取路径
 │  │  ├─ references/       工程原则与运行边界
 │  │  └─ rules/            INDEX.md 与七类专项规则
 │  └─ personal-frontend/   视觉模板与本地资产
-├─ scripts/                安装、总校验、规则索引、命令生成与统一 Hook
-├─ tests/                  Hook、规则索引与命令注入单元测试
+│     ├─ references/       视觉规范与 visual-gate-checklist.md
+│     └─ scripts/          check_visual_gate.py 与本地 Hook
+├─ scripts/                install.py、install.ps1、run_evals.py、总校验、索引、命令与 Hook
+├─ tests/                  Hook、规则、命令、评测、安装与视觉门禁单元测试
 ├─ .github/workflows/      validate.yml 持续集成
 ├─ skills.json             Skill 清单与版本
 ├─ CHANGELOG.md
@@ -171,12 +190,3 @@ Zyntax/
 Copyright (C) 2026 17hwliao.
 
 本仓库及两个 Skill 均以 **Apache License 2.0 (`Apache-2.0`)** 发布。完整许可证见根目录 [LICENSE](LICENSE)；每个 Skill 目录保留独立 SPDX 声明与许可入口。分发修改版本时，分发时请附上许可证，保留适用的版权和归属声明，并在修改过的文件中注明变更。第三方组件沿用各自的许可。
-
-## Host targets
-
-`scripts/install.ps1 -Target Codex` keeps the default Codex Junction behavior.
-Use `-Target Antigravity -Mode Copy` or `-Target Claude -Mode Copy` for independent
-copies in `~/.gemini/config/skills` or `~/.claude/skills`.
-`-Target Custom -SkillsRoot <directory> -Mode Copy` uses an explicit host skills root.
-Backups are stored beside the chosen skills root in `skill-backups/<timestamp>`.
-Existing targets require `-BackupExisting`; copying does not register host hooks.

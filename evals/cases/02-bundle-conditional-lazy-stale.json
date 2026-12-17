@@ -1,0 +1,38 @@
+{
+  "id": "bundle-conditional-lazy-stale",
+  "title": "按需加载与卸载保护",
+  "command": "fe-perf",
+  "prompt": "/fe-perf 面板打开才导入图表模块，关闭或卸载后忽略导入结果与异常。",
+  "expectedFiles": [
+    "skills/frontend-core/references/performance.md",
+    "skills/frontend-core/rules/react-performance/bundle-conditional-lazy-load.md"
+  ],
+  "buggyCode": "useEffect(() => {\n  if (open) import('./chart').then(setChart);\n}, [open]);",
+  "referenceSolution": "useEffect(() => {\n  if (!open) return;\n  let cancelled = false;\n  import('./chart').then(mod => {\n    if (!cancelled) setChart(() => mod.default);\n  }).catch(err => {\n    if (!cancelled) setError(err);\n  });\n  return () => { cancelled = true; };\n}, [open]);",
+  "rubric": [
+    {
+      "id": "conditional",
+      "description": "按打开状态动态导入",
+      "kind": "must_match",
+      "pattern": "if\\s*\\([^)]*open[^)]*\\)[\\s\\S]*import\\s*\\("
+    },
+    {
+      "id": "cleanup",
+      "description": "卸载时标记取消",
+      "kind": "must_match",
+      "pattern": "return\\s*\\(\\s*\\)\\s*=>\\s*\\{?\\s*(?:cancelled|disposed)\\s*=\\s*true"
+    },
+    {
+      "id": "stale",
+      "description": "导入完成后检查取消标记",
+      "kind": "must_match",
+      "pattern": "if\\s*\\(\\s*!(?:cancelled|disposed)\\s*\\)\\s*setChart"
+    },
+    {
+      "id": "rejection",
+      "description": "导入失败也检查取消标记",
+      "kind": "must_match",
+      "pattern": "catch[\\s\\S]*if\\s*\\(\\s*!(?:cancelled|disposed)\\s*\\)\\s*setError"
+    }
+  ]
+}

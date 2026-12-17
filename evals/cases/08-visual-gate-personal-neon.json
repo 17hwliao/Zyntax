@@ -1,0 +1,99 @@
+{
+  "id": "visual-gate-personal-neon",
+  "title": "个人黑红 Neon 视觉门禁",
+  "command": "fe-app",
+  "prompt": "/fe-app 为多视图黑红 Neon 应用列出五类按钮、像素切屏和 CARD_HOVER 的接入方案及验收条件。",
+  "expectedFiles": [
+    "skills/personal-frontend/references/visual-gate-checklist.md",
+    "skills/frontend-core/references/project-profile.md",
+    "skills/frontend-core/references/async-lifecycle.md"
+  ],
+  "buggyCode": "按钮只有 primary、secondary。用页面淡入，悬停直接播放声音。",
+  "referenceSolution": "黑红 Neon 使用 --pf-ground 和 --pf-primary。暴露 primary、secondary、ghost、danger、icon 五类按钮。\n像素网格覆盖 → 交换 → 揭示。背景 inert，超时退出，prefers-reduced-motion 下立即交换。\nCARD_HOVER 悬停 90ms 节流，静音、禁用、隐藏、卸载后不播放。键盘和触摸每次只响一次。\n桌面与 430、390、360、320px 实测可点击矩形，检查遮挡。",
+  "rubric": [
+    {
+      "id": "neon",
+      "description": "采用黑红语义色",
+      "kind": "must_match",
+      "pattern": "--pf-primary|黑红"
+    },
+    {
+      "id": "primary",
+      "description": "提供 primary 按钮",
+      "kind": "must_match",
+      "pattern": "primary"
+    },
+    {
+      "id": "secondary",
+      "description": "提供 secondary 按钮",
+      "kind": "must_match",
+      "pattern": "secondary"
+    },
+    {
+      "id": "ghost",
+      "description": "提供 ghost 按钮",
+      "kind": "must_match",
+      "pattern": "ghost"
+    },
+    {
+      "id": "danger",
+      "description": "提供 danger 按钮",
+      "kind": "must_match",
+      "pattern": "danger"
+    },
+    {
+      "id": "icon",
+      "description": "提供 icon 按钮",
+      "kind": "must_match",
+      "pattern": "icon"
+    },
+    {
+      "id": "grid",
+      "description": "像素网格三阶段",
+      "kind": "must_match",
+      "pattern": "(?:像素网格|pixel.grid)[\\s\\S]*(?:覆盖|cover)[\\s\\S]*(?:交换|swap)[\\s\\S]*(?:揭示|reveal)"
+    },
+    {
+      "id": "inert",
+      "description": "隔离背景",
+      "kind": "must_match",
+      "pattern": "\\binert\\b"
+    },
+    {
+      "id": "reduce",
+      "description": "减弱动效",
+      "kind": "must_match",
+      "pattern": "prefers-reduced-motion"
+    },
+    {
+      "id": "sound",
+      "description": "固定轻触声",
+      "kind": "must_match",
+      "pattern": "CARD_HOVER"
+    },
+    {
+      "id": "throttle",
+      "description": "悬停节流",
+      "kind": "must_match",
+      "pattern": "90\\s*ms"
+    },
+    {
+      "id": "mute",
+      "description": "静音守卫",
+      "kind": "must_match",
+      "pattern": "静音|muted|soundEnabled"
+    },
+    {
+      "id": "disabled",
+      "description": "禁用守卫",
+      "kind": "must_match",
+      "pattern": "禁用|disabled"
+    },
+    {
+      "id": "hidden",
+      "description": "隐藏守卫",
+      "kind": "must_match",
+      "pattern": "隐藏|document\\.hidden|visibilityState"
+    }
+  ]
+}

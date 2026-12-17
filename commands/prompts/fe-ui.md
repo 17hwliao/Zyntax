@@ -16,6 +16,7 @@ argument-hint: "<页面、组件或界面交互打磨目标>"
 - `~/.codex/skills/personal-frontend/references/components.md`
 - `~/.codex/skills/personal-frontend/references/layouts.md`
 - `~/.codex/skills/personal-frontend/references/transitions.md`
+- `~/.codex/skills/personal-frontend/references/visual-gate-checklist.md`
 - `~/.codex/skills/frontend-core/rules/web-interface/ui-tabular-nums-layout-stability.md`
 - `~/.codex/skills/frontend-core/rules/web-interface/ui-scroll-margin-and-overscroll.md`
 - `~/.codex/skills/frontend-core/rules/web-interface/ui-no-transition-all-interruptible.md`

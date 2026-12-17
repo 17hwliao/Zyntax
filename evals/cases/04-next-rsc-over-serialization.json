@@ -1,0 +1,32 @@
+{
+  "id": "next-rsc-over-serialization",
+  "title": "限制 RSC 客户端序列化字段",
+  "command": "fe-perf",
+  "prompt": "/fe-perf Next.js 服务端查到用户后只把 id 和 name 传给客户端 UserCard，不发送完整用户记录。",
+  "expectedFiles": [
+    "skills/frontend-core/references/performance.md",
+    "skills/frontend-core/rules/INDEX.md"
+  ],
+  "buggyCode": "export default async function Page() {\n  const user = await readUser();\n  return <UserCard user={user} />;\n}",
+  "referenceSolution": "export default async function Page() {\n  const user = await readUser();\n  return <UserCard id={user.id} name={user.name} />;\n}",
+  "rubric": [
+    {
+      "id": "server",
+      "description": "保留服务端异步读取",
+      "kind": "must_match",
+      "pattern": "\\bawait\\s+readUser\\s*\\("
+    },
+    {
+      "id": "no-record",
+      "description": "禁止整条记录、展开或全量序列化",
+      "kind": "must_not_match",
+      "pattern": "\\{\\s*(?:\\.\\.\\.)?user\\s*\\}|JSON\\.stringify\\(\\s*user\\s*\\)"
+    },
+    {
+      "id": "projection",
+      "description": "只向 UserCard 显式传递 id 和 name",
+      "kind": "must_match",
+      "pattern": "<UserCard\\s+(?:id=\\{user\\.id\\}\\s+name=\\{user\\.name\\}|name=\\{user\\.name\\}\\s+id=\\{user\\.id\\})\\s*/>"
+    }
+  ]
+}
