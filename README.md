@@ -10,7 +10,7 @@
 
 <p align="center"><strong>工程判断与视觉表达，收拢成一套可复用的前端能力。</strong></p>
 
-<p align="center">面向 Codex 的个人前端 Skill 集合：以工程核心守住真实应用的状态、异步与安全边界，以黑红 Neon 模板固定个人项目的视觉表达。</p>
+<p align="center">面向 Codex 的个人前端 Skill 集合：以工程核心守住真实应用的状态、异步与安全边界，按个人项目的用途设计界面，保留一致的交互规范。</p>
 
 <p align="center">
   <a href="#能力"><img alt="Two Codex skills" src="https://img.shields.io/badge/Codex-2_skills-e63946?style=flat&amp;labelColor=080b11" /></a>
@@ -33,14 +33,24 @@ Zyntax 不试图封装所有前端框架，也不把审美当成工程正确性�
 
 | 工程可信 | 视觉一致 | 有界维护 |
 | :--- | :--- | :--- |
-| 状态归属、异步取消、竞态、表单、权限、安全、可访问性、性能与验证证据。 | 黑红 Neon、Bento 主次、像素轮廓、细网格、组件契约、动效与按钮音效。 | 两个 Skill 独立版本、同一历史维护；客户品牌与既有设计系统不被个人模板覆盖。 |
+| 状态归属、异步取消、竞态、表单、权限、安全、可访问性、性能与验证证据。 | 根据核心任务组织首屏和导航，按阅读与操作需要选择密度、排版和配色。 | 两个 Skill 独立版本、同一历史维护；客户品牌与既有设计系统不被个人模板覆盖。 |
 
 ## 能力
+
+[默认漫画样板](skills/personal-frontend/assets/starter-pop-zine/index.html)展示四个场景、双视图与本地图片撤销。[folded-frame.js](skills/personal-frontend/assets/starter/folded-frame.js)按像素绘制尖尾和折边，配色独立。原 Neon 样板仅供明确指定时参考。两个样板分别运行五项静态检查。完整工作流架构与场景配色拆解见 [工作流设计与多场景视觉指南](docs/workflow-and-scenes.md)。
 
 | Skill | 解决的问题 | 当前版本 |
 | :--- | :--- | :--- |
 | [`frontend-core`](skills/frontend-core/SKILL.md) | 面向真实前端应用：先确认项目画像与数据契约，再约束状态、异步回调、表单、安全、权限、可访问性、性能和测试验收。 | `1.1.0` |
-| [`personal-frontend`](skills/personal-frontend/SKILL.md) | 面向个人项目：以黑红 Neon 为默认，提供语义 tokens、Bento 布局、五类按钮、强制像素网格切屏、动效和固定按钮轻触声。 | `2.2.0` |
+| [`personal-frontend`](skills/personal-frontend/SKILL.md) | 默认采用抽象漫画分镜造型（非方正斜切切角、网点与斜切色块背景、平行四边形控件与破框贴纸，拒绝呆板方正条条框框），明暗与配色严格按业务场景决策（不锁死明黄，黑红 Neon 仅点名可选）。保留五类按钮、多视图像素网格切屏和默认按钮轻触声。 | `2.2.0` |
+
+### 多场景视觉预览（同骨架 × 按业务配色）
+
+| 创意展示 / AI 聊天（`showcase`） | 长文阅读 / 知识库（`reading`） |
+| :---: | :---: |
+| ![创意展示与 AI 聊天](assets/previews/scene-01-showcase-chat.jpg) | ![长文阅读与知识库](assets/previews/scene-02-reading-kb.jpg) |
+| **效率工具 / 核验后台（`workspace`）** | **暗色创作 / 媒体工作室（`studio`）** |
+| ![效率工具与数据核验](assets/previews/scene-03-workspace-table.jpg) | ![暗色创作工作室](assets/previews/scene-04-dark-studio.jpg) |
 
 两者的边界是刻意分开的：
 
@@ -85,15 +95,15 @@ pwsh -NoProfile -File ./scripts/install.ps1 -Target Claude -Mode Copy -InstallCo
 
 ### 分场景 `/` 命令注入
 
-不同前端任务场景可通过独立 `/` 命令精确注入最小上下文，避免一次塞入全量规则或误触发黑红 Neon 视觉模板（完整索引见 [commands/INDEX.md](commands/INDEX.md)）：
+不同前端任务场景可通过独立 `/` 命令精确注入最小上下文，避免一次塞入全量规则或误触发个人视觉规则（完整索引见 [commands/INDEX.md](commands/INDEX.md)）：
 
 | 命令 | 任务场景 | 注入范围 | 视觉策略 |
 | :--- | :--- | :--- | :--- |
-| `/fe-app` | 个人新应用 / 完整功能 | `frontend-core` + `personal-frontend` | 强制个人视觉门禁 |
+| `/fe-app` | 个人新应用 / 完整功能 | `frontend-core` + `personal-frontend` | 按用途设计，保留交互门禁 |
 | `/fe-core` | 客户 / 已有设计系统 | `frontend-core`（画像、状态、异步、运行边界） | 显式禁用个人视觉覆盖 |
 | `/fe-perf` | 性能排查与优化 | `performance.md` + `rules/INDEX.md` + 性能分级规则 | 禁用换肤，先测后改 |
 | `/fe-arch` | 组件拆分与状态架构 | `state-and-data.md` + `component-composition/` 4 条 | 禁用换肤 |
-| `/fe-ui` | 个人视觉与交互细节 | `personal-frontend` + `web-interface/` 5 条 | 强制个人视觉门禁 |
+| `/fe-ui` | 个人视觉与交互细节 | `personal-frontend` + `web-interface/` 6 条及动态几何规则 | 按用途设计，保留交互门禁 |
 | `/fe-async` | 竞态、幂等与宿主冷启动 | `async-lifecycle.md` + `runtime-boundaries.md` + 宿主规则 | 禁用换肤 |
 | `/fe-dom` | 原生 JS/DOM 控制台 | `frameworks.md` + `accessibility-and-input.md` + `native-dom/` 3 条 | 禁用换肤 |
 
@@ -104,7 +114,7 @@ pwsh -NoProfile -File ./scripts/install.ps1 -Target Claude -Mode Copy -InstallCo
 
 ### 本地运行时激活
 
-`personal-frontend/scripts/frontend_runtime_hook.py` 是面向本地 Codex `UserPromptSubmit` 生命周期的注入器。它只在个人前端任务中提醒 Agent 加载视觉 Skill，并检查像素切屏、五类按钮和默认轻触声。
+`personal-frontend/scripts/frontend_runtime_hook.py` 是面向本地 Codex `UserPromptSubmit` 生命周期的注入器。它只在个人前端任务中提醒 Agent 加载视觉 Skill，按用途设计，并提醒核对像素切屏、五类按钮和默认轻触声。
 
 Hook 配置属于宿主环境，不会随 Skill 目录自动获得信任。启用后仍需在 Codex 的 Hooks 设置中审核；未启用 Hook 时，应以全局 `AGENTS.md` 的个人前端规则作为兜底。
 
@@ -112,7 +122,7 @@ Hook 配置属于宿主环境，不会随 Skill 目录自动获得信任。启�
 
 | 场景 | 使用方式 |
 | :--- | :--- |
-| 个人项目从零开始 | 先用 `frontend-core` 理清画像、数据与行为契约，再用 `personal-frontend` 落视觉层。 |
+| 个人项目从零开始 | 先用 `frontend-core` 理清画像、数据与行为契约，再用 `personal-frontend` 组织首屏。阅读器以正文为主，批量核对工具优先显示筛选和表格，创作工具优先给画布留空间。 |
 | 已有设计系统或客户品牌 | 只使用 `frontend-core`，沿用项目 tokens 与组件，不套用黑红 Neon。 |
 | 纯视觉原型 | 使用 `personal-frontend`；演示数据、未保存和未连接状态必须明确标注。 |
 | 登录、权限、支付、删除、长任务 | 以 `frontend-core` 的服务端边界、幂等、结果不明和恢复策略为准。 |
@@ -129,10 +139,10 @@ Hook 配置属于宿主环境，不会随 Skill 目录自动获得信任。启�
 | 异步、竞态、取消与生命周期 | [async-lifecycle](skills/frontend-core/references/async-lifecycle.md) · [runtime-boundaries](skills/frontend-core/references/runtime-boundaries.md) |
 | 表单、校验与可访问性 | [forms-and-validation](skills/frontend-core/references/forms-and-validation.md) · [accessibility-and-input](skills/frontend-core/references/accessibility-and-input.md) |
 | 安全、权限与 API 契约 | [security-and-permissions](skills/frontend-core/references/security-and-permissions.md) · [api-contract](skills/frontend-core/references/api-contract.md) |
-| 代码级改造与性能排查 | [专项规则索引](skills/frontend-core/rules/INDEX.md) · 7 类 26 条，按技术栈、症状与影响选读 1–3 条 |
+| 代码级改造与性能排查 | [专项规则索引](skills/frontend-core/rules/INDEX.md) · 7 类 28 条，按技术栈、症状与影响选读 1–3 条 |
 | 性能与测试证据 | [performance](skills/frontend-core/references/performance.md) · [testing-and-verification](skills/frontend-core/references/testing-and-verification.md) |
 | 国际化、格式化与 SEO | [localization-and-seo](skills/frontend-core/references/localization-and-seo.md) |
-| 黑红 Neon 视觉语言 | [visual-style](skills/personal-frontend/references/visual-style.md) · [components](skills/personal-frontend/references/components.md) |
+| 按任务选择视觉方向 | [visual-style](skills/personal-frontend/references/visual-style.md) · [components](skills/personal-frontend/references/components.md) |
 | 路由与强制像素切屏 | [transitions](skills/personal-frontend/references/transitions.md) |
 | 布局、动效与按钮音效 | [layouts](skills/personal-frontend/references/layouts.md) · [button-sound](skills/personal-frontend/references/button-sound.md) |
 
@@ -145,11 +155,12 @@ python ./scripts/build_rule_index.py --check
 python ./scripts/build_commands.py --check
 python -B ./scripts/run_evals.py --check
 python -B ./skills/personal-frontend/scripts/check_visual_gate.py --target ./skills/personal-frontend/assets/starter --tokens ./skills/personal-frontend/assets/tokens.css
+python -B ./skills/personal-frontend/scripts/check_visual_gate.py --target ./skills/personal-frontend/assets/starter-pop-zine --tokens ./skills/personal-frontend/assets/tokens-pop-zine.css
 pwsh -NoProfile -File ./scripts/validate.ps1
 python -B -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-总校验核对清单、Skill 目录、README 能力表、SKILL.md 名称与版本、Apache-2.0 声明及独立许可证、Agent 元数据和 Markdown 相对链接，并检查规则格式和索引字节是否同步。总校验还覆盖命令同步、[八个离线评测用例](evals/README.md)与[五项视觉初筛](skills/personal-frontend/references/visual-gate-checklist.md)。提交到 main 或向 main 提交 PR 时，Ubuntu CI 运行总校验、安装预演与单元测试。
+总校验核对清单、Skill 目录、README 能力表、SKILL.md 名称与版本、Apache-2.0 声明及独立许可证、Agent 元数据和 Markdown 相对链接，并检查规则格式和索引字节是否同步。总校验还覆盖命令同步、[九个离线评测用例](evals/README.md)与[五项视觉初筛](skills/personal-frontend/references/visual-gate-checklist.md)。提交到 main 或向 main 提交 PR 时，Ubuntu 与 Windows CI 运行总校验、安装预演与单元测试。
 
 用 `python scripts/run_evals.py --list` 查看用例，使用 `python scripts/run_evals.py --grade candidate.js --case async-race-stale-response --json` 评分。评分只检查文本特征。视觉脚本可指定外部源码目录，单视图可加 `--single-view`。静态检查不能替代交互、安全与 320–430px 真机几何验收。
 
@@ -165,9 +176,10 @@ python -B -m unittest discover -s tests -p "test_*.py" -v
 
 ```text
 Zyntax/
-├─ assets/                 深浅主题仓库标识
+├─ assets/                 深浅主题仓库标识与 previews/ 多场景样图
+├─ docs/                   工作流设计与多场景视觉指南
 ├─ commands/               scenes.json、INDEX.md 与七类 /fe-* 命令模板
-├─ evals/                  评测说明与 cases/ 八个正反例
+├─ evals/                  评测说明与 cases/ 九个正反例
 ├─ skills/
 │  ├─ frontend-core/       工程规则与参考
 │  │  ├─ SKILL.md          按任务选择读取路径

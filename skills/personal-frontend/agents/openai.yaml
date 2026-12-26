@@ -1,6 +1,6 @@
 interface:
-  display_name: "个人前端视觉 · 黑红 Neon"
-  short_description: "个人项目专用：黑红 Neon、强制像素切屏、五类按钮与轻触声"
-  default_prompt: "使用 $personal-frontend 为我的个人项目生成前端界面；必须执行红黑 Neon 视觉模板、像素网格切屏、五类按钮和默认轻触声门禁，真实应用同时遵循 $frontend-core。"
+  display_name: "个人前端视觉 · 抽象漫画分镜 + 按场景配色"
+  short_description: "非方正斜切漫画分镜与网点造型，拒绝呆板条条框框，配色按业务场景选择"
+  default_prompt: "使用 $personal-frontend 为我的个人项目生成前端界面。先尊重用户指定风格和既有设计，局部修复不换肤。新建界面默认采用抽象漫画分镜造型（非方正斜切切角、网点与斜切色块背景、平行四边形控件与破框贴纸，拒绝呆板方正条条框框，不用毛玻璃与辉光），明暗与配色必须按业务场景选择，不锁死明黄撞色。仅在明确指定黑红 Neon 或延续既有 Neon 项目时采用该风格，其他情况禁止默认使用黑底红字、绯红强调、细网格背景或红光辉光。执行多视图像素网格切屏、五类按钮和默认轻触声门禁。真实应用同时遵循 $frontend-core。"
 policy:
   allow_implicit_invocation: true

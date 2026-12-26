@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scan Neon source conventions. Static evidence cannot establish rendered geometry."""
+"""Check theme-independent UI delivery conventions. Static evidence cannot establish rendered geometry."""
 
 from __future__ import annotations
 
@@ -19,7 +19,10 @@ VARIANTS = ("primary", "secondary", "ghost", "danger", "icon")
 UNSAFE = re.compile(r"\b(?:innerHTML|outerHTML)\s*\+?=(?!=)|\bdangerouslySetInnerHTML\b|\bv-html\b")
 ANCHOR = re.compile(r"""<(?:a|area|link)\b(?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^{}]*\})*>""", re.I)
 ATTR = re.compile(r"""([:\w.-]+)\s*=\s*\{?\s*(?:"([^"]*)"|'([^']*)'|([^\s}>]+))""")
-COMMENTS = re.compile(r"""(?P<comment>/\*.*?\*/|<!--.*?-->|(?<!:)//[^\n]*)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""", re.S)
+COMMENTS = re.compile(
+    r"""(?P<comment>/\*.*?\*/|<!--.*?-->|(?<!:)//[^\n]*)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`""",
+    re.S,
+)
 
 
 def is_link(path):
@@ -115,7 +118,11 @@ def check(target: Path, tokens: Path | None = None, single_view=False):
     require("button-sound", {
         "tick": r"blog-button-tick|\b(?:webkit)?AudioContext\b",
         "mute guard": r"\b(?:soundEnabled|muted|data-no-sound)\b",
-        "hover throttle": r"(?i)(?:hover|throttle)[\w.]*\s*(?:[<>]=?|=|:)\s*[1-9]\d{1,2}\b|[<>]=?\s*90\b|throttle\([^)]*,\s*90\b",
+        "hover throttle": (
+            r"(?i)(?:\b\w*(?:hover|throttle|cooldown)\w*[\w.]*\s*(?:[<>]=?|=|:)\s*[1-9]\d{1,2}\b"
+            r"|[<>]=?\s*90\b"
+            r"|throttle\([^)]*,\s*[1-9]\d{1,2}\b)"
+        ),
         "visibility": r"document\s*\.\s*hidden\b|\bvisibilityState\b",
     })
     record("surface-hygiene", errors)

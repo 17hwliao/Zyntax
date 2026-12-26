@@ -139,11 +139,11 @@ function Test-Evals {
 function Test-VisualGateStarter {
     $relative = 'skills/personal-frontend/scripts/check_visual_gate.py'
     $assets = Join-Path $repoRootPath 'skills/personal-frontend/assets'
-    $starter = Join-Path $assets 'starter'
-    if ((Test-Path -LiteralPath $starter -PathType Container) -and
-        (Test-Path -LiteralPath (Join-Path $repoRootPath $relative) -PathType Leaf)) {
-        $checker = Join-Path (Split-Path -Parent $PSScriptRoot) $relative
-        Invoke-PythonCheck 'Visual gate' $checker @('--target', $starter, '--tokens', (Join-Path $assets 'tokens.css'))
+    $checker = Join-Path (Split-Path -Parent $PSScriptRoot) $relative
+    foreach ($suffix in @('', '-pop-zine')) {
+        $starter = Join-Path $assets "starter$suffix"
+        $tokens = Join-Path $assets "tokens$suffix.css"
+        Invoke-PythonCheck "Visual gate starter$suffix" $checker @('--target', $starter, '--tokens', $tokens)
     }
 }
 

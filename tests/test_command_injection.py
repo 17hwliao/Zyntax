@@ -165,6 +165,41 @@ class RuntimeCommandHookTests(unittest.TestCase):
         self.assertIn('启用 personal-frontend 强制视觉交付门禁', app_ctx)
         self.assertTrue(self.state_dir.exists())
 
+    def test_visual_direction_is_separate_from_interaction_requirements(self):
+        for name, task in [('fe-app', '设计长文阅读器'), ('fe-ui', '调整核对表格密度')]:
+            with self.subTest(name=name):
+                prompt = (REPO_ROOT / f'commands/prompts/{name}.md').read_text(encoding='utf-8')
+                result = self.run_hook(f'/{name} {task}')
+                for context in (prompt, result['hookSpecificOutput']['additionalContext']):
+                    self.assertIn('抽象漫画分镜造型', context)
+                    self.assertIn('拒绝呆板方正条条框框', context)
+                    self.assertIn('不锁死明黄撞色', context)
+                    self.assertIn('按用途选择明暗、布局、排版、密度和配色', context)
+                    self.assertIn('明确指定黑红 Neon 或延续既有 Neon 项目', context)
+                    self.assertIn('禁止默认使用黑底红字、绯红强调、细网格背景或红光辉光', context)
+                    self.assertIn('局部修复不换肤', context)
+                    self.assertIn('跟随项目底色', context)
+                    self.assertNotIn('强制视觉交付门禁（黑红', context)
+                    for phrase in ('references/layouts.md', '覆盖→交换→揭示',
+                                   'primary/secondary/ghost/danger/icon', 'CARD_HOVER'):
+                        self.assertIn(phrase, context)
+
+    def test_engineering_commands_do_not_prescribe_a_theme(self):
+        for name in ('fe-core', 'fe-arch', 'fe-async', 'fe-dom', 'fe-perf'):
+            with self.subTest(name=name):
+                prompt = (REPO_ROOT / f'commands/prompts/{name}.md').read_text(encoding='utf-8')
+                self.assertIn('显式禁用 `personal-frontend` 个人视觉覆盖', prompt)
+                self.assertNotIn('禁止默认使用黑底红字', prompt)
+
+    def test_suppressed_visual_does_not_leak_personal_gates(self):
+        for prompt in ('/fe-core /fe-app 客户项目', '/fe-ui 不使用 personal-frontend'):
+            with self.subTest(prompt=prompt):
+                context = self.run_hook(prompt)['hookSpecificOutput']['additionalContext']
+                self.assertIn('显式禁用 personal-frontend', context)
+                self.assertNotIn('CARD_HOVER', context)
+                self.assertNotIn('像素网格遮罩切屏', context)
+                self.assertNotIn('禁止默认使用黑底红字', context)
+
     def test_combined_commands_dedup_and_visual_precedence(self):
         # /fe-app + /fe-perf -> visual armed + perf rules included
         res = self.run_hook('/fe-app /fe-perf 个人播放器优化')
@@ -213,7 +248,11 @@ class RuntimeCommandHookTests(unittest.TestCase):
         personal_cwd = str(self.root / 'Documents' / 'ChatGPT' / 'my-app')
         res = self.run_hook('调整网页布局和按钮', cwd=personal_cwd, enable_fallback=True)
         self.assertIsNotNone(res)
-        self.assertIn('personal-frontend 运行时门禁', res['hookSpecificOutput']['additionalContext'])
+        context = res['hookSpecificOutput']['additionalContext']
+        self.assertIn('personal-frontend 运行时门禁', context)
+        self.assertIn('禁止默认使用黑底红字、绯红强调、细网格背景或红光辉光', context)
+        self.assertIn('局部修复不换肤', context)
+        self.assertIn('references/layouts.md', context)
         self.assertIsNone(self.run_hook('修复数据库迁移', cwd=personal_cwd, enable_fallback=True))
 
 

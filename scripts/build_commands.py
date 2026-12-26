@@ -178,9 +178,9 @@ def _to_host_skill_path(repo_rel_path: str) -> str:
 
 def render_prompt_markdown(scene: SceneSpec) -> str:
     visual_policy = (
-        '启用 `personal-frontend` 强制视觉交付门禁（黑红 Neon、像素网格切屏、五类按钮、`CARD_HOVER` 轻触声与 320–430px 实际矩形验收）。'
+        '先尊重用户指定风格和既有设计，局部修复不换肤。新建个人界面默认采用抽象漫画分镜造型（有指向尖尾与折来折去的不规则折面轮廓、网点折线背景、斜切控件，拒绝呆板方正条条框框，不用毛玻璃与辉光），再按用途选择明暗、布局、排版、密度和配色，不锁死明黄撞色。仅在明确指定黑红 Neon 或延续既有 Neon 项目时采用该风格。其他情况禁止默认使用黑底红字、绯红强调、细网格背景或红光辉光。启用 `personal-frontend` 强制视觉交付门禁（多视图像素网格遮罩切屏跟随项目底色（覆盖→交换→揭示）、primary/secondary/ghost/danger/icon 五类按钮、默认 `CARD_HOVER` 轻触声、桌面与 320–430px 实际矩形验收）。'
         if scene.arm_personal_visual
-        else '显式禁用个人黑红 Neon 视觉模板覆盖；沿用项目既有设计系统、tokens 与组件，不顺手换肤。'
+        else '显式禁用 `personal-frontend` 个人视觉覆盖。沿用项目既有设计系统、tokens 与组件，局部修复不换肤。'
     )
     lines = [
         '---',
@@ -234,7 +234,7 @@ def render_commands_index(scenes: list[SceneSpec]) -> str:
     ]
     for scene in scenes:
         skills_text = ' + '.join(f'`{s}`' for s in scene.skills)
-        visual_badge = '强制个人视觉' if scene.arm_personal_visual else '禁用个人视觉覆盖'
+        visual_badge = '按用途设计，保留交互门禁' if scene.arm_personal_visual else '禁用个人视觉覆盖'
         lines.append(
             f'| `/{scene.name}` | {scene.title} | {skills_text} | {visual_badge} | '
             f'[`prompts/{scene.name}.md`](prompts/{scene.name}.md) |'
@@ -243,7 +243,7 @@ def render_commands_index(scenes: list[SceneSpec]) -> str:
         '',
         '## 两条生效通道',
         '',
-        '1. **原生 `/` 命令模板**（`commands/prompts/fe-*.md`）：通过 `scripts/install.ps1 -InstallCommands` 自动安装到对应宿主（Codex → `~/.codex/prompts/`、Claude Code → `~/.claude/commands/`、Antigravity → `~/.gemini/config/skills/fe-*/SKILL.md`）。',
+        '1. **原生 `/` 命令模板**（`commands/prompts/fe-*.md`）：通过 `python scripts/install.py --install-commands` 安装，使用 `--target` 指定宿主（Codex → `~/.codex/prompts/`、Claude Code → `~/.claude/commands/`、Antigravity → `~/.gemini/config/skills/fe-*/SKILL.md`）。',
         '2. **运行时 Hook 注入器**（`scripts/zyntax_runtime_hook.py`）：挂接 `UserPromptSubmit` 生命周期，拦截单个或多个组合命令（如 `/fe-perf /fe-async ...`），实时注入精确文件路径与视觉开关，并在无 `/` 命令时回退到 `personal-frontend` 既有自动门禁。',
         '',
         '## 维护',

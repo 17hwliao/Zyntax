@@ -1,16 +1,19 @@
 ---
 name: personal-frontend
-description: "在用户个人项目或明确要求黑红 Neon 视觉模板时，生成或重构网页与 Web 应用界面；强制像素网格切屏、五类按钮与默认按钮轻触声。不用于客户品牌、已有设计系统或纯工程任务。通用状态、异步、安全与测试约束由 frontend-core 负责。"
+description: "为个人网站与 Web 应用提供统一的抽象漫画分镜造型（非方正斜切切角、网点与斜切色块背景、平行四边形控件与破框贴纸，拒绝死板圆角条条框框），同时严格按业务场景决策明暗、布局与配色（不锁死明黄，不默认黑红 Neon）。保留多视图像素网格切屏、五类按钮与默认按钮轻触声。不用于客户品牌、已有设计系统或纯工程任务。"
 metadata:
   version: "2.2.0"
 license: "Apache-2.0"
 ---
 
-# 个人前端视觉模板 · 黑红 Neon
+# 个人前端视觉 · 抽象漫画分镜造型 + 按场景配色
 
-本 Skill 只负责个人视觉层：黑底红色 Neon、Bento 主次、像素轮廓、细网格、局部辉光和像素网格转场。它不拥有通用前端工程规则。
+先尊重用户指定风格和既有设计；局部修复不换肤。新建或实质改版个人前端界面时，**将「造型语言」与「业务色彩」拆层**：
 
-真实应用的状态、异步、表单、权限、安全、性能和测试，按 `frontend-core` 处理。项目已有设计系统、客户品牌或明确视觉规范时，不套用本模板。
+- **造型语言默认统一（拒绝标准方正条条框框）**：全部个人新界面默认套用**抽象漫画折角 / 指向分镜（Folded Directional Manga Zine）**造型骨架——聊天框、卡片、提示泡与输入条改用**带明确指向尖尾（折线尖尾指向发话人/目标）与折来折去的不规则折面轮廓**（SVG `non-scaling-stroke` 矢量折边或 `clip-path` 外墨线壳）、斜切折线色块与漫画网点背景、斜切箭头主按钮与微倾折叠标签；**不使用呆板圆角方框、毛玻璃、大面积模糊投影或荧光辉光**。
+- **明暗与配色按业务场景决策**：绝不把单一色盘锁死到所有业务。未指定配色时按用途选择色系（阅读用低饱和暖纸、工具/后台用中性灰白与功能蓝青、画布用中性灰或炭灰、创意展示/ACG 才用明黄撞色或作品取色）。仅在明确指定黑红 Neon 或延续既有 Neon 项目时采用该风格，其他情况禁止默认使用黑底红字、绯红强调、细网格背景或红光辉光。
+
+同一产品内保持组件和交互一致。真实应用的状态、异步、表单、权限、安全、性能和测试，按 `frontend-core` 处理。项目已有设计系统、客户品牌或明确视觉规范时，不套用本模板。
 
 ## 先确认适用
 
@@ -29,9 +32,9 @@ license: "Apache-2.0"
 ## 设计与实现
 
 1. 用一句话确定谁在什么场景打开页面、最先要知道什么、接着要做什么。先定信息层级和主要操作，再选 Bento、列表、表格或阅读布局。
-2. 新建或改版前读 [视觉语言](references/visual-style.md)、[组件契约](references/components.md) 和 [布局 archetype](references/layouts.md)。优先复用项目已有 tokens、组件和变体。
-3. 视觉基线使用 [tokens.css](assets/tokens.css)。主题通过同一套语义 tokens 贯穿页面、控件和浮层；布局由布局 archetype 承担，不把页面结构写进颜色 token。
-4. 使用 [starter](assets/starter/index.html) 作为当前黑红 Neon 的结构和组件参考；按项目技术栈改编，不直接复制整页，也不把 demo 数据当作真实契约。
+2. 新建或改版前读 [视觉语言](references/visual-style.md)、[组件契约](references/components.md) 和 [布局 archetype](references/layouts.md)。优先复用项目已有 tokens、组件和变体。未指定风格的新项目默认套用视觉语言中的「轻波普漫画志造型骨架」，并从「常见场景默认配色映射」按业务场景选择明暗与色彩，可参考 [tokens-pop-zine.css](assets/tokens-pop-zine.css)。
+3. 默认参考[折角对话与图片库](assets/starter-pop-zine/index.html)。用 [folded-frame.js](assets/starter/folded-frame.js) 按实测像素绘制气泡、面板和折带。先读[组件安全盒](references/components.md)，移除节点时解绑。新项目先按业务确定内容层级与配色语义，再落轻波普漫画志的描边、分层与按压反馈。检查去掉品牌色和装饰后，用户能否从首屏内容和操作位置认出用途。若仍是通用仪表盘，先调整结构。
+4. 仅在明确要求黑红 Neon 或延续既有 Neon 项目时，参考 [tokens.css](assets/tokens.css) 和 [starter](assets/starter/index.html)。其他项目以 [tokens-pop-zine.css](assets/tokens-pop-zine.css) 的造型结构为起点，跳过 Neon 示例配色、细网格和辉光。单独指定深色、Bento 或像素切屏时，只采用指定部分。
 5. 涉及路由、视图切换或动效时，必须读 [路由与切屏契约](references/transitions.md)；涉及声音、弹层、表单和真实写入时，读 [按钮音效](references/button-sound.md) 与 `frontend-core` 的运行边界、表单和安全参考。视觉动效不能改变业务状态，声音不能成为唯一反馈。
 6. 视觉检查只证明视觉层：实际渲染、桌面/窄屏、长文本、焦点和减少动态效果。接口、权限、保存、安全和并发按 `frontend-core` 验证。
 
@@ -100,8 +103,14 @@ license: "Apache-2.0"
 
 ## 资产
 
-- [tokens.css](assets/tokens.css)：当前黑红 Neon 的语义颜色、字体、间距、圆角、焦点和减少动态效果基线。
-- [starter/index.html](assets/starter/index.html)：当前 Neon 的 shell、布局、组件、状态和交互参考。
+- [默认漫画样板](assets/starter-pop-zine/index.html)提供展示、阅读、工具、创作四个场景，演示本地对话与附件的撤销清理。
+- [折角控制器](assets/starter/folded-frame.js)独立于配色。挂载后调用 `PersonalFrontendFold.mount(root)`，同尺寸切换形态时用 `refresh(root)`，单节点移除前用 `unmount(element)`，页面结束时用 `destroy()`。
+
+默认个人项目优先参考 [tokens-pop-zine.css](assets/tokens-pop-zine.css) 的造型变量，并按业务场景挑选或自定义配色，不得机械照搬单一色盘。非 Neon 项目不得直接照抄 `assets/tokens.css` 色值，也不得直接套用 `.pf-grid-bg` 或 `--pf-glow`。像素切屏跟随项目自身底色与描边接缝。
+
+- [tokens-pop-zine.css](assets/tokens-pop-zine.css)：默认轻波普漫画志造型变量（描边、硬偏移阴影、圆角与间距）及按业务场景拆分的配色示例（工具、阅读、展示、创作工作区）。
+- [tokens.css](assets/tokens.css)：仅显式点名黑红 Neon 时使用的可选示例 tokens。
+- [starter/index.html](assets/starter/index.html)：交互与组件结构参考（内含可选 Neon 配色，非 Neon 项目只复用结构与交互机制）。
 - [route-transition.css](assets/starter/route-transition.css) 与 [route-transition.js](assets/starter/route-transition.js)：可复用的像素网格切屏控制器。
 - [blog-button-tick.wav](assets/blog-button-tick.wav)：按钮轻触声。
 

@@ -178,12 +178,12 @@ def build_scene_context(
 
     if should_arm_visual:
         lines.append(
-            "视觉策略：启用 personal-frontend 强制视觉交付门禁（黑红 Neon、多视图像素网格遮罩切屏、"
-            "五类按钮、默认 CARD_HOVER 轻触声、桌面与 320–430px 实际矩形验收）。"
+            "先尊重用户指定风格和既有设计，局部修复不换肤。新建个人界面默认采用抽象漫画分镜造型（有指向尖尾与折来折去的不规则折面轮廓、网点折线背景、斜切控件，拒绝呆板方正条条框框，不用毛玻璃与辉光），再按用途选择明暗、布局、排版、密度和配色，不锁死明黄撞色。仅在明确指定黑红 Neon 或延续既有 Neon 项目时采用该风格。其他情况禁止默认使用黑底红字、绯红强调、细网格背景或红光辉光。"
+            "视觉策略：启用 personal-frontend 强制视觉交付门禁（多视图像素网格遮罩切屏跟随项目底色（覆盖→交换→揭示）、primary/secondary/ghost/danger/icon 五类按钮、默认 CARD_HOVER 轻触声、桌面与 320–430px 实际矩形验收）。"
         )
     else:
         lines.append(
-            "视觉策略：显式禁用 personal-frontend 黑红 Neon 视觉覆盖；沿用项目既有设计系统与样式，不顺手换肤。"
+            "视觉策略：显式禁用 personal-frontend 个人视觉覆盖。沿用项目既有设计系统、tokens 与组件，局部修复不换肤。"
         )
 
     if gates:

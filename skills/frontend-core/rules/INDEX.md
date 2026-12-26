@@ -5,12 +5,12 @@
 
 ## 总览统计
 
-共 26 条规则，覆盖 7 个类别。
+共 28 条规则，覆盖 7 个类别。
 
 | 优先级 | 规则数 |
 | --- | ---: |
 | CRITICAL | 5 |
-| HIGH | 9 |
+| HIGH | 11 |
 | MEDIUM-HIGH | 1 |
 | MEDIUM | 8 |
 | LOW-MEDIUM | 2 |
@@ -28,8 +28,10 @@
 | HIGH | [在获得同意且首屏就绪后再启动分析脚本](react-performance/bundle-defer-third-party.md) | React 性能 | analytics、consent、third-party | 减少非关键脚本争抢主线程，分析服务中断时主流程仍可用 |
 | HIGH | [跨服务端与客户端边界只传视图字段](nextjs-performance/next-minimize-rsc-serialization.md) | Next.js 与 RSC 性能 | rsc、dto、serialization | 缩小 RSC 载荷，避免无关字段进入浏览器 |
 | HIGH | [用复合组件限定同一面板的共享状态](component-composition/comp-compound-components.md) | 组件组合架构 | compound-components、context、slots | 允许局部调整工具栏和内容，隔离同时挂载的多个面板 |
+| HIGH | [共享尺寸观察器并分批读写动态几何](rendering-performance/render-batch-geometry-observer.md) | 渲染与长列表性能 | resize-observer、layout、animation-frame | 避免列表逐项同步布局和卸载后残留的绘制任务 |
 | HIGH | [测量长列表后再选择跳过绘制或虚拟化](rendering-performance/render-virtualize-content-visibility.md) | 渲染与长列表性能 | virtualization、content-visibility、focus | 减少屏外布局与绘制，同时保留原有键盘路径 |
 | HIGH | [让锚点避开固定栏并隔离抽屉滚动](web-interface/ui-scroll-margin-and-overscroll.md) | Web 界面工程细节 | anchor、overscroll、focus | 保持跳转目标可见，减少滚动到边缘时背景误动 |
+| HIGH | [为异形控件保留外层焦点环与文字安全盒](web-interface/ui-shaped-focus-and-safe-box.md) | Web 界面工程细节 | focus-visible、clip-path、safe-box | 防止尖尾侵入正文和裁剪键盘焦点 |
 | HIGH | [为动态数字、图片和异步区块预留空间](web-interface/ui-tabular-nums-layout-stability.md) | Web 界面工程细节 | cls、tabular-nums、aspect-ratio | 减少数据刷新与资源解码时相邻内容的位移 |
 | HIGH | [为高频桥接事件设置批量上限与背压](desktop-mobile-runtime/host-ipc-batch-and-backpressure.md) | Electron 与 Capacitor 宿主运行 | ipc、bridge、backpressure | 限制在途桥调用和积压量，降低突发采样对界面线程的占用 |
 | HIGH | [分离布局读写并批量挂载新节点](native-dom/dom-batch-updates-no-thrashing.md) | 原生 JS 与 DOM 控制台 | layout、fragment、reflow | 减少批量更新过程中的强制同步布局 |
@@ -73,6 +75,7 @@
 
 ### 渲染与长列表性能
 
+- `HIGH` [共享尺寸观察器并分批读写动态几何](rendering-performance/render-batch-geometry-observer.md)
 - `HIGH` [测量长列表后再选择跳过绘制或虚拟化](rendering-performance/render-virtualize-content-visibility.md)
 - `LOW-MEDIUM` [为重复关联建索引并只排序一次](rendering-performance/render-avoid-repeated-iteration.md)
 - `LOW` [外提静态配置，隔离昂贵的同步计算](rendering-performance/render-hoist-static-work.md)
@@ -80,6 +83,7 @@
 ### Web 界面工程细节
 
 - `HIGH` [让锚点避开固定栏并隔离抽屉滚动](web-interface/ui-scroll-margin-and-overscroll.md)
+- `HIGH` [为异形控件保留外层焦点环与文字安全盒](web-interface/ui-shaped-focus-and-safe-box.md)
 - `HIGH` [为动态数字、图片和异步区块预留空间](web-interface/ui-tabular-nums-layout-stability.md)
 - `MEDIUM` [限定过渡属性并允许连续反向操作](web-interface/ui-no-transition-all-interruptible.md)
 - `MEDIUM` [从 URL 恢复可分享的视图状态](web-interface/ui-url-synced-view-state.md)

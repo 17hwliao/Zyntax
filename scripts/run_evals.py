@@ -75,10 +75,21 @@ def load_cases(root):
     return cases
 
 
+COMMENTS = re.compile(
+    r"""(?P<comment>/\*.*?\*/|<!--.*?-->|(?<!:)//[^\n]*)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`""",
+    re.S,
+)
+
+
+def strip_comments(text):
+    return COMMENTS.sub(lambda m: "\n" * m[0].count("\n") if m["comment"] else m[0], text)
+
+
 def grade(case, candidate):
+    cleaned = strip_comments(candidate)
     results = []
     for rule in case["rubric"]:
-        matched = bool(re.search(rule["pattern"], candidate, re.MULTILINE))
+        matched = bool(re.search(rule["pattern"], cleaned, re.MULTILINE))
         results.append(dict(id=rule["id"], description=rule["description"],
                             passed=matched == (rule["kind"] == "must_match")))
     return dict(id=case["id"], passed=all(r["passed"] for r in results), results=results)

@@ -168,16 +168,11 @@ def arm(session_id: str, cwd: str) -> None:
 def build_context() -> str:
     skill = str(SKILL_FILE)
     return (
-        "【personal-frontend 运行时门禁】当前任务涉及个人前端视觉。"
-        f"开始规划或修改前必须加载并执行 `{skill}`，至少读取其中的 "
-        "`references/transitions.md`、`references/components.md` 和 `references/visual-style.md`。\n"
-        "强制交付项：1) 有两个及以上路由或顶层视图时，必须使用像素网格遮罩切屏"
-        "（覆盖→交换→揭示），普通淡入、上移或缩放不能替代；2) 组件库必须暴露 "
-        "primary、secondary、ghost、danger、icon 五类按钮；3) 普通按钮与按钮式链接"
-        "必须默认接入 CARD_HOVER 轻触声，并处理静音、禁用、键盘、触摸、隐藏和卸载；"
-        "4) 用实际渲染与交互验证，任一项缺失不得宣称视觉完成。"
-        "用户明确要求不做、客户品牌优先或当前任务确定不是 UI 时，说明例外后继续；"
-        "不要因此重做无关页面，也不要让用户通过反复回滚项目试错。"
+        "【personal-frontend 运行时门禁】"
+        f"规划或修改前先执行 `{skill}`，并读 "
+        "`references/visual-style.md`、`references/components.md`、`references/layouts.md`、`references/transitions.md`。\n"
+        "先尊重用户指定风格和既有设计；局部修复不换肤。新建个人界面默认采用抽象漫画分镜造型（有指向尖尾与折来折去的不规则折面轮廓、网点折线背景、斜切控件，拒绝呆板方正条条框框，不用毛玻璃与辉光），并按用途选择明暗、布局、排版、密度和配色，不锁死明黄撞色；仅明确指定黑红 Neon 或延续既有 Neon 项目时采用该风格，其他情况禁止默认使用黑底红字、绯红强调、细网格背景或红光辉光。"
+        "强制交付：1) 多视图用跟随项目底色的像素网格遮罩切屏（覆盖→交换→揭示），淡入、上移或缩放不能替代；2) 提供 primary、secondary、ghost、danger、icon 五类按钮；3) 普通按钮与按钮式链接默认接入 CARD_HOVER，处理静音、禁用、键盘、触摸、隐藏和卸载；4) 桌面与 320–430px 实测矩形与交互。客户品牌、既有设计系统或非 UI 任务按例外处理，不改无关页面。"
     )
 
 

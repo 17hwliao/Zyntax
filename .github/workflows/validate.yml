@@ -11,12 +11,24 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate skills and rule index
+      - name: Validate skills, rules, commands, evals and visual gate
+        shell: pwsh
         run: pwsh -NoProfile -File ./scripts/validate.ps1
       - name: Preview Python skill and command installation
-        run: python3 ./scripts/install.py --target custom --skills-root /tmp/zyntax-ci-install --mode copy --install-commands --dry-run
+        shell: pwsh
+        run: |
+          $py = if (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" } else { "python" }
+          $target = Join-Path $env:RUNNER_TEMP "zyntax-ci-install"
+          & $py -B ./scripts/install.py --target custom --skills-root $target --mode copy --install-commands --dry-run
       - name: Run unit tests
-        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+        shell: pwsh
+        run: |
+          $py = if (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" } else { "python" }
+          & $py -B -m unittest discover -s tests -p "test_*.py" -v

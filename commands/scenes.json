@@ -4,8 +4,8 @@
   "scenes": [
     {
       "name": "fe-app",
-      "title": "个人新应用 · 工程 + 黑红 Neon 视觉双开",
-      "description": "从零构建个人前端应用或完整功能：同时注入 frontend-core 工程约束与 personal-frontend 黑红 Neon 视觉交付门禁。",
+      "title": "个人新应用 · 工程与界面设计",
+      "description": "构建个人前端应用或完整功能，按核心任务设计首屏、导航和操作区，遵循工程与交互规范。",
       "argumentHint": "<功能目标或页面描述>",
       "skills": [
         "frontend-core",
@@ -21,12 +21,13 @@
         "skills/personal-frontend/SKILL.md",
         "skills/personal-frontend/references/visual-style.md",
         "skills/personal-frontend/references/components.md",
+        "skills/personal-frontend/references/layouts.md",
         "skills/personal-frontend/references/transitions.md",
         "skills/personal-frontend/references/visual-gate-checklist.md"
       ],
       "gates": [
         "先确认项目画像、数据归属与查询身份，再落视觉层，不得用视觉反馈替代真实保存与错误状态。",
-        "多路由/顶层视图强制实现像素网格遮罩切屏（覆盖→交换→揭示），并暴露 primary/secondary/ghost/danger/icon 五类按钮与默认 CARD_HOVER 轻触声。",
+        "以核心任务确定首屏内容、导航与主要操作的位置。去掉品牌色和装饰后，用户仍应能认出用途。",
         "完成桌面与 320–430px 窄屏实际渲染矩形检查，以及关键读写路径的真实验证。"
       ]
     },
@@ -104,7 +105,7 @@
     {
       "name": "fe-ui",
       "title": "个人视觉改版与 Web 界面工程细节打磨",
-      "description": "面向个人项目的视觉改版、响应式修复与交互细节打磨：同时注入黑红 Neon 视觉门禁与全部 5 条 Web 界面工程细节规则。",
+      "description": "按使用场景改进界面和交互，局部修复保留原有风格，同时应用 6 条 Web 界面规则与动态几何批处理规则。",
       "argumentHint": "<页面、组件或界面交互打磨目标>",
       "skills": [
         "personal-frontend",
@@ -123,10 +124,12 @@
         "skills/frontend-core/rules/web-interface/ui-scroll-margin-and-overscroll.md",
         "skills/frontend-core/rules/web-interface/ui-no-transition-all-interruptible.md",
         "skills/frontend-core/rules/web-interface/ui-url-synced-view-state.md",
-        "skills/frontend-core/rules/web-interface/ui-pausable-ambient-motion.md"
+        "skills/frontend-core/rules/web-interface/ui-pausable-ambient-motion.md",
+        "skills/frontend-core/rules/web-interface/ui-shaped-focus-and-safe-box.md",
+        "skills/frontend-core/rules/rendering-performance/render-batch-geometry-observer.md"
       ],
       "gates": [
-        "落齐像素网格切屏、五类按钮与 CARD_HOVER 轻触声；不得输出占位 demo 参数或无落点的编辑模块。",
+        "局部修复保留原有风格和布局，改版先找出妨碍核心操作的部分。不得输出占位 demo 参数或无落点的编辑模块。",
         "强制检查 tabular-nums 防数字跳动、scroll-margin-top、弹层 overscroll-behavior、禁止 transition: all 及 prefers-reduced-motion。",
         "按实际渲染矩形验收桌面与 430/390/360/320px 窄屏，确认无裁切、无遮挡、无越界。"
       ]

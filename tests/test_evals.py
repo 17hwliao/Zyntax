@@ -35,12 +35,22 @@ class EvalTests(unittest.TestCase):
 
     def test_real_cases_route_and_grade(self):
         cases = runner.load_cases(ROOT)
-        self.assertEqual(len(cases), 8)
+        self.assertEqual(len(cases), 9)
         for case in cases.values():
             with self.subTest(case=case["id"]):
                 self.assertEqual(runner.check_case(ROOT, case)["errors"], [])
                 self.assertFalse(runner.grade(case, case["buggyCode"])["passed"])
                 self.assertTrue(runner.grade(case, case["referenceSolution"])["passed"])
+
+    def test_folded_case_rejects_independent_regressions(self):
+        case = runner.load_cases(ROOT)["folded-manga-safe-box"]
+        good = case["referenceSolution"]
+        for bad in (good + '<svg preserveAspectRatio="none"/>',
+                    good.replace("40px", "0"), good.replace(":focus-visible", ":hover"),
+                    good.replace("ResizeObserver", "MutationObserver"),
+                    good.replace("var(--pf-surface)", "#03050a"),
+                    good.replace("outline:", "clip-path:polygon(0 0, 1px 1px, 0 2px);outline:")):
+            self.assertFalse(runner.grade(case, bad)["passed"])
 
     def test_invalid_schema_and_patterns(self):
         rule = self.case["rubric"][0]
@@ -101,3 +111,5 @@ class EvalTests(unittest.TestCase):
         case = next(iter(runner.load_cases(self.root).values()))
         self.assertTrue(runner.grade(case, "prefix\nsafe")["passed"])
         self.assertFalse(runner.grade(case, "safe\nunsafe")["passed"])
+        self.assertFalse(runner.grade(case, "// safe\n/* safe */")["passed"])
+        self.assertTrue(runner.grade(case, "const u = `keep // safe`;\nsafe")["passed"])

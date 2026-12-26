@@ -1,4 +1,4 @@
-/* Personal Frontend: black/red Neon default; reuse existing project tokens when present. */
+/* Personal Frontend: optional black/red Neon example; reuse existing project tokens when present. */
 :root {
   color-scheme: dark;
   --pf-ground: #03050a;
@@ -24,6 +24,10 @@
   --pf-track: #1d293d;
   --pf-glow: 0 0 18px #e639461f;
   --pf-grid-line: #e6394614;
+  --pf-mask-seam: rgb(230 57 70 / 18%);
+  --pf-mask-sheen:
+    linear-gradient(90deg, transparent, rgb(230 57 70 / 9%), transparent),
+    linear-gradient(180deg, transparent 42%, rgb(230 57 70 / 12%) 50%, transparent 58%);
   --pf-duration-feedback: 160ms;
   --pf-duration-enter: 400ms;
   --pf-font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;

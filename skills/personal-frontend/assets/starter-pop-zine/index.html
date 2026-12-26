@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN" data-pf-scene="showcase">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>喵波电台 · 封面编辑室</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../tokens-pop-zine.css">
+  <link rel="stylesheet" href="../starter/route-transition.css">
+  <link rel="stylesheet" href="pop-zine.css">
+  <script defer src="../starter/route-transition.js"></script>
+  <script defer src="../starter/folded-frame.js"></script>
+  <script defer src="pop-zine.js"></script>
+</head>
+<body>
+  <header>
+    <h1><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 1h21L22 16h15L6 39l9-18H2Z"/></svg>喵波电台</h1>
+    <nav aria-label="编辑室">
+      <button type="button" class="ghost" data-view="chat" aria-current="page">对话</button>
+      <button type="button" class="ghost" data-view="gallery">图片库</button>
+    </nav>
+    <button type="button" class="icon" id="sound" aria-pressed="true" aria-label="按钮音效" title="按钮音效">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg>
+    </button>
+  </header>
+  <main>
+    <aside>
+      <div class="cover">
+        <svg class="art" viewBox="0 0 400 402" role="img" aria-label="封面草图，戴着耳机的黑猫在星光下听歌">
+          <defs>
+            <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="3" r="1.4" fill="currentColor"/>
+            </pattern>
+            <path id="spark" d="M0-25 6-6 22 0 6 6 0 25-6 6-22 0-6-6Z"/>
+          </defs>
+          <path fill="currentColor" d="M4 25 390 2 398 374 13 400Z"/>
+          <path class="sky" d="M10 30 385 8 391 367 18 392Z"/>
+          <path fill="url(#dots)" opacity=".44" d="M11 32 382 10 20 267Zm375 128 5 207-204 12Z"/>
+          <circle class="paper" cx="220" cy="199" r="136"/>
+          <path class="sun" d="m15 218 166-54-53 60 259-108 1 67-203 97 12-40-181 73Z"/>
+          <g stroke="currentColor" stroke-width="5" stroke-linejoin="round">
+            <g class="paper">
+              <use href="#spark" x="64" y="116"/>
+              <use href="#spark" x="341" y="78"/>
+              <use href="#spark" x="348" y="269"/>
+            </g>
+            <g transform="rotate(-9 200 215)">
+              <path fill="currentColor" d="M96 384q5-84 70-106l101-7q51 27 62 111Z"/>
+              <path class="sun" d="M93 209C58 27 317 9 315 207l-17 1C293 51 105 55 109 209Z"/>
+              <path fill="currentColor" d="M92 239Q88 202 115 164l6-82 61 47q27-7 52 0l60-47-4 95q55 110-68 125Q104 311 92 239Z"/>
+              <path class="sky" d="m134 112 25 23-25 12Zm145 0-25 23 22 12Z"/>
+              <g class="paper" stroke="none">
+                <ellipse cx="168" cy="206" rx="28" ry="34"/>
+                <ellipse cx="252" cy="204" rx="27" ry="34"/>
+              </g>
+              <g fill="currentColor">
+                <ellipse cx="176" cy="201" rx="8" ry="20"/><ellipse cx="260" cy="199" rx="8" ry="20"/>
+              </g>
+              <path class="whiskers" fill="none" d="m201 235 8 6 8-6m-8 6q-9 16-21 4m21-4q9 16 21 4m-84-5-25-4m27 14-26 4m155-17 17-7m-15 16 17 1"/>
+              <g class="sun">
+                <rect x="76" y="182" width="47" height="94" rx="20"/>
+                <rect x="294" y="178" width="37" height="89" rx="16"/>
+                <path d="M150 291q53 28 114 0l24 31-77 45-73-52Z"/>
+              </g>
+              <path class="sky" d="M94 206h15v46H94zm210-8h13v46h-13z"/>
+              <path d="M93 275q-28 24 31 73t39 46" fill="none" stroke-width="8"/>
+            </g>
+            <path fill="currentColor" d="m17 332 374-35 1 72-374 24Z"/>
+          </g>
+          <text x="36" y="382" transform="rotate(-5 36 382)" class="letter">MEOW FM!</text>
+          <path fill="currentColor" d="M42 49h172l-15 32H27Z"/>
+          <text x="54" y="72" class="edition">COVER / 01</text>
+          <path class="sun" stroke="currentColor" stroke-width="4" d="m44 254 44-9-23 37 26-8-62 63 18-42-22 7Z"/>
+        </svg>
+      </div>
+      <section class="themes" aria-label="场景配色">
+        <h2>场景配色</h2>
+        <div>
+          <button type="button" class="secondary" data-scene="showcase" aria-pressed="true">创意展示</button>
+          <button type="button" class="secondary" data-scene="reading" aria-pressed="false">纸上阅读</button>
+          <button type="button" class="secondary" data-scene="workspace" aria-pressed="false">效率工具</button>
+          <button type="button" class="secondary" data-scene="studio" aria-pressed="false">暗色创作</button>
+        </div>
+      </section>
+    </aside>
+    <div class="desk" data-pf-fold="panel">
+      <div class="heading">
+        <h2 id="title" tabindex="-1" data-pf-fold="ribbon">封面编辑室</h2>
+        <button type="button" id="clear" class="ghost">清空对话</button>
+      </div>
+      <section id="chat" aria-label="本地对话">
+        <div id="messages" tabindex="0" role="log" aria-label="消息记录"></div>
+        <form id="draft" data-pf-fold="panel" data-pf-fold-variant="1">
+          <div id="pending" class="images"></div>
+          <textarea rows="2" id="text" aria-label="消息" maxlength="4000" placeholder="写下封面灵感，或拖入图片…"></textarea>
+          <div class="tools">
+            <input type="file" id="files" hidden multiple accept="image/jpeg,image/png,image/webp,image/gif">
+            <button class="secondary" type="button" id="add">＋ 图片</button>
+            <button class="primary" id="send" disabled>发送 ➜</button>
+          </div>
+        </form>
+      </section>
+      <section id="gallery" aria-label="已发送的图片" hidden>
+        <div class="images" id="photos"></div>
+        <p id="empty">还没有图片。在对话里发送参考图后，可以在这里查看。</p>
+      </section>
+      <div class="notice"><span id="status" role="status"></span><button type="button" class="secondary" id="undo" hidden>撤销删除</button></div>
+      <small>本地演示 · 消息和图片仅在此页保留，刷新后清除。</small>
+    </div>
+  </main>
+  <dialog id="preview" aria-labelledby="name">
+    <button type="button" class="icon" id="close" aria-label="关闭预览">×</button>
+    <img id="large" alt="">
+    <p id="name"></p>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="question">
+    <h2 id="question">清空全部对话和图片？</h2>
+    <p>待发内容也会清除，操作无法撤销。</p>
+    <button type="button" id="cancel" class="secondary" autofocus>取消</button>
+    <button type="button" id="erase" class="danger">确认清空</button>
+  </dialog>
+</body>
+</html>

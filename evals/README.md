@@ -11,7 +11,7 @@ python -B scripts/run_evals.py --grade candidate.js --case async-race-stale-resp
 - `--list` 列出 ID、命令和标题。把用例的 `prompt` 交给待评模型，将回答存为 UTF-8 文本，例如 `candidate.js`。
 - `--check` 是默认只读模式。检查唯一 ID 和字段，使用真实 Hook 处理提示，核对单一场景及全部文件，并要求反例至少失败一项、参考解全部通过。空会话 ID 和关闭回退避免写入用户状态。
 - `--grade` 配合 `--case` 对候选文本逐项评分，显示规则 ID、描述与结果。全部通过返回 0，有失败或数据错误返回 1。三种模式均可加 `--json`。用 `--repo-root` 选择待检查的数据根目录。
-- 八个样本覆盖搜索乱序、延迟导入、互斥布尔属性、RSC 字段裁剪、宿主恢复、表格焦点、布局与动效、个人视觉门禁。新增样本可参考[搜索竞态](cases/01-async-race-stale-response.json)。
+- 九个样本覆盖搜索乱序、延迟导入、互斥布尔属性、RSC 字段裁剪、宿主恢复、表格焦点、布局与动效、个人视觉门禁及[折角气泡安全盒](cases/09-folded-manga-safe-box.json)。第九例核对像素重算、外层焦点与场景色。实际效果见[默认样板](../skills/personal-frontend/assets/starter-pop-zine/index.html)和[几何控制器](../skills/personal-frontend/assets/starter/folded-frame.js)。新增样本可参考[搜索竞态](cases/01-async-race-stale-response.json)。
 
 ## 用例约定
 

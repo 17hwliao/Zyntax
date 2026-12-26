@@ -82,7 +82,10 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(build.main(['--repo-root', str(REPO_ROOT), '--check']), 0)
         entries, errors = build.collect_rules(REPO_ROOT / build.RULES_PATH, REPO_ROOT)
         self.assertEqual(errors, [])
-        self.assertGreaterEqual(len(entries), 26)
+        self.assertEqual(len(entries), 28)
+        high = {rule.filename for rule in entries if rule.impact == 'HIGH'}
+        self.assertTrue({'render-batch-geometry-observer.md',
+                         'ui-shaped-focus-and-safe-box.md'}.issubset(high))
         self.assertEqual({r.category for r in entries}, set(build.CATEGORY_LABELS))
         self.assertEqual(len(build.CATEGORY_LABELS), 7)
         self.assertEqual({r.impact for r in entries}, set(build.IMPACT_ORDER))

@@ -33,6 +33,20 @@ class RuntimeHookTests(unittest.TestCase):
         for prompt in ['调整网页布局和按钮', 'redesign the navbar', 'update theme colors', 'fix React layout']:
             with self.subTest(prompt=prompt): self.assertIsNotNone(self.run_prompt(prompt))
 
+    def test_personal_ui_guard_and_context_budget(self):
+        event = self.run_prompt('帮我做一个个人阅读器页面', session='')
+        ctx = event['hookSpecificOutput']['additionalContext']
+        self.assertLess(len(ctx), 600)
+        self.assertIn('抽象漫画分镜造型', ctx)
+        self.assertIn('拒绝呆板方正条条框框', ctx)
+        self.assertIn('不锁死明黄撞色', ctx)
+        self.assertIn('按用途选择明暗、布局、排版、密度和配色', ctx)
+        self.assertIn('明确指定黑红 Neon 或延续既有 Neon 项目', ctx)
+        self.assertIn('禁止默认使用黑底红字、绯红强调、细网格背景或红光辉光', ctx)
+        for phrase in ('局部修复不换肤', '跟随项目底色', '覆盖→交换→揭示',
+                       'primary、secondary、ghost、danger、icon', 'CARD_HOVER', '320–430px'):
+            self.assertIn(phrase, ctx)
+
     def test_backend_only_excluded(self):
         for prompt in ['修复数据库迁移', 'fix API auth middleware', '重构后端组件']:
             with self.subTest(prompt=prompt): self.assertIsNone(self.run_prompt(prompt))

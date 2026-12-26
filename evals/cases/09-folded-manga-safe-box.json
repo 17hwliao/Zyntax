@@ -1,0 +1,83 @@
+{
+  "id": "folded-manga-safe-box",
+  "title": "折角漫画气泡与外层焦点",
+  "command": "fe-ui",
+  "prompt": "/fe-ui 实现带指向尖尾的折角漫画聊天气泡，确保文字安全盒不撞边、焦点不被 clip-path 裁切，且按业务场景选色。",
+  "expectedFiles": [
+    "skills/personal-frontend/references/visual-style.md",
+    "skills/personal-frontend/references/components.md",
+    "skills/personal-frontend/references/visual-gate-checklist.md",
+    "skills/frontend-core/rules/web-interface/ui-shaped-focus-and-safe-box.md",
+    "skills/frontend-core/rules/rendering-performance/render-batch-geometry-observer.md"
+  ],
+  "buggyCode": "<svg preserveAspectRatio=\"none\" viewBox=\"0 0 100 100\"><path d=\"M0 40L24 30L24 0H100V100H24V50Z\"/></svg>\nbutton:focus-visible { clip-path:polygon(0 0,100% 0,80% 100%); outline:2px solid #e63946; background:#03050a; }",
+  "referenceSolution": "<button class=\"outer\" data-pf-scene=\"reading\"><svg aria-hidden=\"true\"><path/></svg>查看消息</button>\n<style>\n.outer { position:relative; isolation:isolate; min-height:68px; min-width:120px; padding:18px 22px 18px 40px; color:var(--pf-text); }\n.outer:focus-visible { outline:3px solid var(--pf-focus); outline-offset:3px; }\n.outer svg { position:absolute; inset:0; width:100%; height:100%; z-index:-1; fill:var(--pf-surface); pointer-events:none; }\n</style>\n<script>\nconst bubble = document.querySelector('.outer'), svg = bubble.querySelector('svg');\nlet frame = null, lastW, lastH;\nconst observer = new ResizeObserver(() => {\n  frame ??= requestAnimationFrame(() => {\n    frame = null;\n    const {width:w, height:h} = bubble.getBoundingClientRect();\n    if (!w || !h || (w === lastW && h === lastH)) return;\n    svg.setAttribute('viewBox', '0 0 '+w+' '+h);\n    const tail = 24;\n    svg.firstElementChild.setAttribute('d', 'M26 6 L'+(w-2)+' 2 L'+(w-5)+' '+(h-4)+' L26 '+(h-6)+' L26 46 L'+(26-tail)+' 32 L26 20 Z');\n    lastW=w; lastH=h;\n  });\n});\nobserver.observe(bubble);\nfunction destroy(){observer.disconnect(); if(frame !== null) cancelAnimationFrame(frame)}\n</script>\n按业务场景设置 data-pf-scene，颜色由外部场景样式表提供。示例中的脚本和样式分别放入外链文件。",
+  "rubric": [
+    {
+      "id": "observe",
+      "description": "观察尺寸变化",
+      "kind": "must_match",
+      "pattern": "ResizeObserver"
+    },
+    {
+      "id": "batch",
+      "description": "按帧更新",
+      "kind": "must_match",
+      "pattern": "requestAnimationFrame"
+    },
+    {
+      "id": "measure",
+      "description": "使用实测像素",
+      "kind": "must_match",
+      "pattern": "getBoundingClientRect|borderBoxSize|contentRect"
+    },
+    {
+      "id": "viewbox",
+      "description": "动态设置视口",
+      "kind": "must_match",
+      "pattern": "viewBox[\"']?\\s*[,=:][^\\n]*(?:width|\\bw\\b|\\bW\\b)"
+    },
+    {
+      "id": "tail",
+      "description": "固定尖尾",
+      "kind": "must_match",
+      "pattern": "\\b24(?:px)?\\b"
+    },
+    {
+      "id": "padding",
+      "description": "安全盒内边距",
+      "kind": "must_match",
+      "pattern": "padding[^;\\n]*40px"
+    },
+    {
+      "id": "focus",
+      "description": "外层焦点环",
+      "kind": "must_match",
+      "pattern": ":focus-(?:visible|within)[^{}]*\\{[^}]*outline\\s*:"
+    },
+    {
+      "id": "palette",
+      "description": "按场景取语义表面色",
+      "kind": "must_match",
+      "pattern": "var\\(--(?:pf-)?(?:surface|ground|primary)\\b"
+    },
+    {
+      "id": "stretch",
+      "description": "禁止非等比拉伸",
+      "kind": "must_not_match",
+      "pattern": "(?i)preserveAspectRatio[\"']?\\s*[,=:]\\s*[\"']?none\\b"
+    },
+    {
+      "id": "neon",
+      "description": "禁止硬编码黑红",
+      "kind": "must_not_match",
+      "pattern": "(?i)#(?:03050a|e63946)\\b"
+    },
+    {
+      "id": "clip",
+      "description": "焦点层不可裁切",
+      "kind": "must_not_match",
+      "pattern": ":focus-(?:visible|within)[^{}]*\\{[^}]*clip-path\\s*:\\s*(?!\\s*none\\b)\\S"
+    }
+  ]
+}
