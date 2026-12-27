@@ -2,18 +2,23 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILL_ROOT = REPO_ROOT / "skills" / "repo-facade"
 SCRIPTS_DIR = SKILL_ROOT / "scripts"
 TEMPLATES_DIR = SKILL_ROOT / "templates"
+SHELL = shutil.which("pwsh") or shutil.which("powershell")
 
 
 def _load(name: str, path: Path):
@@ -27,11 +32,18 @@ def _load(name: str, path: Path):
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+facade_rules = _load("rf_facade_rules", SCRIPTS_DIR / "facade_rules.py")
+repo_facade_hook = _load("rf_repo_facade_hook", SCRIPTS_DIR / "repo_facade_hook.py")
 audit_repo = _load("rf_audit_repo", SCRIPTS_DIR / "audit_repo.py")
 render_assets = _load("rf_render_assets", SCRIPTS_DIR / "render_assets.py")
 generate_facade = _load("rf_generate_facade", SCRIPTS_DIR / "generate_facade.py")
 verify_facade = _load("rf_verify_facade", SCRIPTS_DIR / "verify_facade.py")
+run_pipeline = _load("rf_run_pipeline", SCRIPTS_DIR / "run_pipeline.py")
 runtime_hook = _load("rf_runtime_hook", REPO_ROOT / "scripts" / "zyntax_runtime_hook.py")
+frontend_hook = _load(
+    "rf_frontend_hook",
+    REPO_ROOT / "skills" / "personal-frontend" / "scripts" / "frontend_runtime_hook.py",
+)
 
 
 SAMPLE_PROFILE = {
@@ -233,6 +245,140 @@ class RepoFacadeSkillTests(unittest.TestCase):
                     )
                     if res is not None:
                         self.assertNotIn("repo-facade 自动门面升级链路", res["hookSpecificOutput"]["additionalContext"])
+
+    def test_run_pipeline_blocks_path_traversal_repo_names(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            for bad_repo in ("../escape", "a/b", r"a\b", "..", ".", "CON", "repo.", ""):
+                with self.subTest(bad_repo=bad_repo):
+                    bad_prof = dict(SAMPLE_PROFILE, repo=bad_repo)
+                    prof_path = tmp_path / "bad.json"
+                    prof_path.write_text(json.dumps(bad_prof, ensure_ascii=False), encoding="utf-8")
+                    buf = io.StringIO()
+                    with contextlib.redirect_stderr(buf):
+                        ok, res = run_pipeline.run_for_profile(prof_path, SKILL_ROOT, tmp_path / "out")
+                    self.assertFalse(ok)
+                    self.assertIsNone(res)
+                    self.assertIn("Unsafe repository name", buf.getvalue())
+            self.assertFalse((tmp_path / "escape").exists())
+
+    def test_stdlib_placeholder_emits_verify_warning(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            prof_path = tmp_path / "sample.json"
+            prof_path.write_text(json.dumps(SAMPLE_PROFILE, ensure_ascii=False), encoding="utf-8")
+            staging_dir = tmp_path / "staging"
+            generate_facade.generate_staging_bundle(prof_path, staging_dir, TEMPLATES_DIR)
+            render_assets.render_social_preview(
+                SAMPLE_PROFILE,
+                staging_dir / "docs" / "assets" / "social-preview.png",
+                force_stdlib=True,
+            )
+            ok, errors, warnings = verify_facade.verify_staging(staging_dir, prof_path)
+            self.assertTrue(ok, errors)
+            self.assertTrue(any("stdlib placeholder" in w for w in warnings), warnings)
+
+    def test_merge_readme_slots_preserves_existing_content_and_updates_idempotently(self) -> None:
+        existing = "# Existing Project\n\nCustom compliance notice that must never be lost.\n"
+        merged1 = generate_facade.merge_readme_slots(existing, SAMPLE_PROFILE)
+        self.assertIn("Custom compliance notice that must never be lost.", merged1)
+        self.assertIn("<!-- repo-facade:faq:start -->", merged1)
+        self.assertIn("## 常见问题（FAQ）", merged1)
+        self.assertIn("<!-- repo-facade:english:start -->", merged1)
+        self.assertIn("## English Overview", merged1)
+
+        updated_profile = dict(SAMPLE_PROFILE, english_overview="**SampleFacade v2** updated bilingual overview text for idempotent slot refresh testing.")
+        merged2 = generate_facade.merge_readme_slots(merged1, updated_profile)
+        self.assertIn("Custom compliance notice that must never be lost.", merged2)
+        self.assertIn("SampleFacade v2", merged2)
+        self.assertEqual(merged2.count("<!-- repo-facade:faq:start -->"), 1)
+        self.assertEqual(merged2.count("<!-- repo-facade:english:start -->"), 1)
+
+    def test_personal_frontend_hook_decoupled_when_repo_facade_absent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            isolated_skill = root / "skills" / "personal-frontend" / "SKILL.md"
+            isolated_skill.parent.mkdir(parents=True)
+            isolated_skill.write_text("# personal\n", encoding="utf-8")
+
+            payload = {
+                "prompt": "帮我做一下我的仓库升级",
+                "cwd": str(root),
+                "session_id": "decoupled",
+                "hook_event_name": "UserPromptSubmit",
+            }
+            out = io.StringIO()
+            with (
+                patch.object(frontend_hook, "SKILL_FILE", isolated_skill),
+                patch.object(frontend_hook, "STATE_DIR", root / "state"),
+                patch.object(frontend_hook, "looks_like_personal_workspace", return_value=False),
+                patch.object(frontend_hook.sys, "stdin", io.StringIO(json.dumps(payload))),
+                contextlib.redirect_stdout(out),
+            ):
+                self.assertEqual(frontend_hook.main(), 0)
+            self.assertEqual(out.getvalue().strip(), "")
+
+    @unittest.skipUnless(SHELL, "PowerShell is required for .ps1 script tests")
+    def test_sync_about_and_apply_staging_ps1_guards(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            prof_path = tmp_path / "sample.json"
+            prof_path.write_text(json.dumps(SAMPLE_PROFILE, ensure_ascii=False), encoding="utf-8")
+            staging_dir = tmp_path / "staging"
+            generate_facade.generate_staging_bundle(prof_path, staging_dir, TEMPLATES_DIR)
+
+            # 1. sync_github_about.ps1 supports -DryRun and rejects -DryRun + -Apply
+            sync_script = str(SCRIPTS_DIR / "sync_github_about.ps1")
+            meta_json = str(staging_dir / "ABOUT_METADATA.json")
+            dry = subprocess.run(
+                [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", sync_script, "-Metadata", meta_json, "-DryRun"],
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
+            conflict = subprocess.run(
+                [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", sync_script, "-Metadata", meta_json, "-DryRun", "-Apply"],
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertNotEqual(conflict.returncode, 0)
+
+            # 2. apply_staging.ps1 rejects unsafe branch names and aborts when git checkout fails
+            apply_script = str(SCRIPTS_DIR / "apply_staging.ps1")
+            fake_repo = tmp_path / "fake-git-repo"
+            (fake_repo / ".git").mkdir(parents=True)
+            bad_branch = subprocess.run(
+                [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", apply_script,
+                 "-Staging", str(staging_dir), "-TargetRepo", str(fake_repo), "-Branch", "../evil", "-DryRun"],
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertNotEqual(bad_branch.returncode, 0)
+
+            # Invalid git repo (.git empty dir) must abort before copying any files
+            failed_git = subprocess.run(
+                [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", apply_script,
+                 "-Staging", str(staging_dir), "-TargetRepo", str(fake_repo), "-Apply"],
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertNotEqual(failed_git.returncode, 0)
+            self.assertFalse((fake_repo / "tools" / "release_guard.py").exists())
+
+    @unittest.skipUnless(SHELL, "PowerShell is required for install.ps1 tests")
+    def test_install_ps1_custom_skills_root_rewrites_skill_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            host_root = Path(tmp) / "custom-host"
+            skills_root = host_root / "custom-skills"
+            proc = subprocess.run(
+                [
+                    SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                    str(REPO_ROOT / "scripts" / "install.ps1"),
+                    "-Target", "Custom", "-SkillsRoot", str(skills_root), "-Mode", "Copy",
+                ],
+                capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            rf_hook = (skills_root / "repo-facade" / "scripts" / "repo_facade_hook.py").read_text(encoding="utf-8")
+            self.assertIn(f'Path("{skills_root.as_posix()}")', rf_hook)
+            self.assertNotIn(".codex", rf_hook)
+            self.assertEqual(list(skills_root.rglob("__pycache__")), [])
 
 
 if __name__ == "__main__":

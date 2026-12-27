@@ -16,10 +16,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
 
+from facade_rules import safe_repo_name
 from render_assets import render_social_preview, render_svg_mark
 
 
@@ -341,8 +343,65 @@ GitHub REST API 暂未开放 Social Preview 上传接口，请在仓库 **Settin
     return about_json, about_md
 
 
-def generate_staging_bundle(profile_path: Path, out_dir: Path, template_root: Path) -> None:
+def render_faq_block(profile: dict[str, Any]) -> str:
+    lines = [
+        "<!-- repo-facade:faq:start -->",
+        '<a id="faq"></a>',
+        "",
+        "## 常见问题（FAQ）",
+        "",
+    ]
+    for item in profile["faq"]:
+        q = item["question"].strip()
+        if not q.endswith(("？", "?")):
+            q += "？"
+        lines.append(f"**{q}**")
+        lines.append("")
+        lines.append(item["answer"].strip())
+        lines.append("")
+    lines.append("<!-- repo-facade:faq:end -->")
+    return "\n".join(lines)
+
+
+def render_english_block(profile: dict[str, Any]) -> str:
+    return "\n".join([
+        "<!-- repo-facade:english:start -->",
+        '<a id="english"></a>',
+        "",
+        "## English Overview",
+        "",
+        profile["english_overview"].strip(),
+        "<!-- repo-facade:english:end -->",
+    ])
+
+
+def merge_readme_slots(existing_readme: str, profile: dict[str, Any]) -> str:
+    """Non-destructively insert or refresh marked FAQ & English Overview blocks."""
+    result = existing_readme.rstrip()
+    for slot_name, block in (
+        ("faq", render_faq_block(profile)),
+        ("english", render_english_block(profile)),
+    ):
+        pattern = re.compile(
+            rf"<!--\s*repo-facade:{slot_name}:start\s*-->.*?<!--\s*repo-facade:{slot_name}:end\s*-->",
+            re.S,
+        )
+        if pattern.search(result):
+            result = pattern.sub(lambda _: block, result, count=1)
+        else:
+            result = result + "\n\n" + block
+    return result + "\n"
+
+
+def generate_staging_bundle(
+    profile_path: Path,
+    out_dir: Path,
+    template_root: Path,
+    *,
+    merge_readme_path: Path | None = None,
+) -> None:
     profile = json.loads(profile_path.read_text(encoding="utf-8-sig"))
+    safe_repo_name(profile.get("repo"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Visual assets
@@ -350,8 +409,13 @@ def generate_staging_bundle(profile_path: Path, out_dir: Path, template_root: Pa
     render_svg_mark(profile, assets_dir / "readme-mark.svg")
     render_social_preview(profile, assets_dir / "social-preview.png")
 
-    # 2. README.md
-    (out_dir / "README.md").write_text(render_readme(profile), encoding="utf-8", newline="\n")
+    # 2. README.md (full render or slot-based merge against an existing README)
+    if merge_readme_path is not None and merge_readme_path.is_file():
+        existing = merge_readme_path.read_text(encoding="utf-8-sig")
+        readme_text = merge_readme_slots(existing, profile)
+    else:
+        readme_text = render_readme(profile)
+    (out_dir / "README.md").write_text(readme_text, encoding="utf-8", newline="\n")
 
     # 3. Issue templates
     issue_dir = out_dir / ".github" / "ISSUE_TEMPLATE"
@@ -375,10 +439,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Generate local staging facade bundle from a repo profile.")
     parser.add_argument("--profile", required=True, help="Path to repo facade profile JSON.")
     parser.add_argument("--out-dir", required=True, help="Output staging directory.")
+    parser.add_argument(
+        "--merge-readme",
+        help="Optional existing README.md path to preserve body content and only merge FAQ/English slots.",
+    )
     args = parser.parse_args()
 
     script_root = Path(__file__).resolve().parents[1]
-    generate_staging_bundle(Path(args.profile), Path(args.out_dir), script_root / "templates")
+    generate_staging_bundle(
+        Path(args.profile),
+        Path(args.out_dir),
+        script_root / "templates",
+        merge_readme_path=Path(args.merge_readme) if args.merge_readme else None,
+    )
     print(f"OK: Generated complete staging facade bundle -> {Path(args.out_dir).resolve()}")
     return 0
 

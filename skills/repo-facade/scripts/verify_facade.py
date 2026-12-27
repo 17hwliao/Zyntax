@@ -6,31 +6,19 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import struct
 import sys
 from pathlib import Path
 
-PNG_SIG = b"\x89PNG\r\n\x1a\n"
-TOPIC_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,48}[a-z0-9]$")
-BLACKHAT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("Hidden CSS text", re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0\b", re.I)),
-    ("Zero-size font stuffing", re.compile(r"font-size\s*:\s*0(?:px|pt|em|rem)?\b", re.I)),
-    ("Keyword stuffing HTML comment", re.compile(r"<!--[^>]{180,}-->", re.S)),
-]
-SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("API Key (sk-*)", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
-    ("GitHub Classic PAT", re.compile(r"\bghp_[A-Za-z0-9]{30,}\b")),
-    ("GitHub Fine-Grained PAT", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{30,}\b")),
-    ("Google API Key", re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b")),
-    ("Private Key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
-]
-
-
-def read_png_size(path: Path) -> tuple[int, int] | None:
-    data = path.read_bytes()
-    if len(data) < 24 or data[:8] != PNG_SIG or data[12:16] != b"IHDR":
-        return None
-    return struct.unpack(">II", data[16:24])
+from facade_rules import (
+    BLACKHAT_PATTERNS,
+    ENGLISH_OVERVIEW_RE,
+    FAQ_HEADING_RE,
+    FAQ_QUESTION_RE,
+    SECRET_PATTERNS,
+    TOPIC_SLUG_RE,
+    is_stdlib_placeholder_png,
+    read_png_size,
+)
 
 
 def verify_staging(staging_dir: Path, profile_path: Path | None = None) -> tuple[bool, list[str], list[str]]:
@@ -77,6 +65,11 @@ def verify_staging(staging_dir: Path, profile_path: Path | None = None) -> tuple
             errors.append("social-preview.png is not a valid PNG file.")
         elif size != (1280, 640):
             errors.append(f"social-preview.png must be 1280x640, got {size[0]}x{size[1]}.")
+        elif is_stdlib_placeholder_png(png_path):
+            warnings.append(
+                "social-preview.png uses the stdlib placeholder backend (no text typography); "
+                "install Pillow and re-render before uploading to GitHub Social Preview."
+            )
 
     svg_path = staging_dir / "docs" / "assets" / "readme-mark.svg"
     if svg_path.exists():
@@ -92,11 +85,11 @@ def verify_staging(staging_dir: Path, profile_path: Path | None = None) -> tuple
                 errors.append(f"White-hat SEO violation in README.md: {label}")
         if "raw.githubusercontent.com/" not in readme:
             errors.append("README.md: missing raw.githubusercontent.com absolute image URLs.")
-        if "## 常见问题（FAQ）" not in readme:
+        if not FAQ_HEADING_RE.search(readme):
             errors.append("README.md: missing '## 常见问题（FAQ）' section.")
-        if "## English Overview" not in readme:
+        if not ENGLISH_OVERVIEW_RE.search(readme):
             errors.append("README.md: missing '## English Overview' section.")
-        faq_qs = re.findall(r"^\*\*[^*\n]{6,}[？?]\*\*$", readme, re.M)
+        faq_qs = FAQ_QUESTION_RE.findall(readme)
         if len(faq_qs) < 3:
             errors.append(f"README.md: FAQ requires >=3 natural question headings, found {len(faq_qs)}.")
         for m in re.finditer(r"<img\b[^>]*>", readme):

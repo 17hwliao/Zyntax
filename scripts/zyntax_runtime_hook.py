@@ -194,6 +194,22 @@ def build_scene_context(
     return "\n".join(lines), should_arm_visual
 
 
+def _load_repo_facade_hook(host_root: Path):
+    script_dir = Path(__file__).resolve().parent
+    candidates = [
+        script_dir.parent / "skills" / "repo-facade" / "scripts" / "repo_facade_hook.py",
+        host_root / "skills" / "repo-facade" / "scripts" / "repo_facade_hook.py",
+    ]
+    for path in candidates:
+        if path.is_file():
+            spec = importlib.util.spec_from_file_location("_zyntax_repo_facade_router", path)
+            if spec and spec.loader:
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)
+                return module
+    return None
+
+
 def _load_fallback_hook(host_root: Path):
     script_dir = Path(__file__).resolve().parent
     candidates = [
@@ -246,11 +262,21 @@ def handle_event(
     if not enable_fallback:
         return None
 
+    facade_hook = _load_repo_facade_hook(host_root)
+    if facade_hook is not None and facade_hook.matches_prompt(prompt):
+        disarm_personal_session(effective_state_dir, session_id)
+        skill_file = host_root / "skills" / "repo-facade" / "SKILL.md"
+        return {
+            "hookSpecificOutput": {
+                "hookEventName": "UserPromptSubmit",
+                "additionalContext": facade_hook.build_context(skill_file),
+            }
+        }
+
     fallback = _load_fallback_hook(host_root)
     if fallback is None:
         return None
     fallback.SKILL_FILE = host_root / "skills" / "personal-frontend" / "SKILL.md"
-    fallback.REPO_FACADE_SKILL_FILE = host_root / "skills" / "repo-facade" / "SKILL.md"
     fallback.STATE_DIR = effective_state_dir
     import contextlib
     import io

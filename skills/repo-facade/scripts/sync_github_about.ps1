@@ -15,12 +15,18 @@
 param(
     [string]$Metadata,
     [string]$BatchDir,
+    [switch]$DryRun,
     [switch]$Apply
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+if ($DryRun -and $Apply) {
+    Write-Error "Cannot combine -DryRun and -Apply."
+    exit 1
+}
 
 $files = @()
 if ($Metadata) {

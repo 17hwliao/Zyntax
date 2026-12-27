@@ -17,6 +17,8 @@ import zlib
 from pathlib import Path
 from typing import Any
 
+from facade_rules import STDLIB_PLACEHOLDER_MARKER
+
 try:
     from PIL import Image, ImageDraw, ImageFont
 
@@ -212,6 +214,7 @@ def _render_stdlib_social_preview(profile: dict[str, Any], out_path: Path) -> No
     png = (
         b"\x89PNG\r\n\x1a\n"
         + _png_chunk(b"IHDR", ihdr)
+        + _png_chunk(b"tEXt", b"Software\x00" + STDLIB_PLACEHOLDER_MARKER)
         + _png_chunk(b"IDAT", zlib.compress(raw, level=6))
         + _png_chunk(b"IEND", b"")
     )

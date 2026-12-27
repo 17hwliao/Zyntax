@@ -16,7 +16,13 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Any
 
-TOPIC_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,48}[a-z0-9]$")
+from facade_rules import (
+    CHINESE_OVERVIEW_RE,
+    ENGLISH_OVERVIEW_RE,
+    FAQ_HEADING_RE,
+    FAQ_QUESTION_RE,
+    TOPIC_SLUG_RE,
+)
 
 
 @dataclass
@@ -211,8 +217,8 @@ def audit_local_repo(repo_dir: Path, meta: dict[str, Any]) -> RepoAuditResult:
         actions.append("将 README 主视觉图片改为 raw.githubusercontent.com 绝对地址，避免镜像站裂图")
 
     # 7. FAQ long-tail queries (10 pts)
-    faq_heading = re.search(r"^##\s+.*(?:常见问题|FAQ)", readme, re.M | re.I)
-    faq_questions = re.findall(r"^\*\*[^*\n]{6,}[？?]\*\*$|^###\s+[^\n]{6,}[？?]$", readme, re.M)
+    faq_heading = FAQ_HEADING_RE.search(readme)
+    faq_questions = FAQ_QUESTION_RE.findall(readme)
     if faq_heading and len(faq_questions) >= 3:
         dims.append(DimensionScore("faq", "长尾问句式 FAQ", 10, 10, f"包含 {len(faq_questions)} 个自然问句"))
     elif faq_heading:
@@ -224,8 +230,8 @@ def audit_local_repo(repo_dir: Path, meta: dict[str, Any]) -> RepoAuditResult:
 
     # 8. Bilingual index (10 pts)
     has_zh = bool(re.search(r"[\u4e00-\u9fff]{10,}", readme))
-    has_en_overview = bool(re.search(r"^##\s+English Overview", readme, re.M | re.I))
-    has_zh_overview = bool(re.search(r"^##\s+(?:中文简介|中文概览|Chinese Overview)", readme, re.M | re.I))
+    has_en_overview = bool(ENGLISH_OVERVIEW_RE.search(readme))
+    has_zh_overview = bool(CHINESE_OVERVIEW_RE.search(readme))
     if has_zh and has_en_overview:
         dims.append(DimensionScore("bilingual", "双语检索索引", 10, 10, "中文主文档 + English Overview"))
     elif has_zh_overview:

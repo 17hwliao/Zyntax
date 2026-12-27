@@ -13,15 +13,32 @@ import sys
 from pathlib import Path
 
 from audit_repo import audit_local_repo, render_markdown_report
+from facade_rules import resolve_confined_child, safe_repo_name
 from generate_facade import generate_staging_bundle
 from verify_facade import verify_staging
 
 
-def run_for_profile(profile_path: Path, skill_root: Path, out_root: Path) -> tuple[bool, object]:
+def run_for_profile(
+    profile_path: Path,
+    skill_root: Path,
+    out_root: Path,
+    *,
+    merge_readme_path: Path | None = None,
+) -> tuple[bool, object]:
     profile = json.loads(profile_path.read_text(encoding="utf-8-sig"))
-    repo = profile["repo"]
-    staging_dir = out_root / "staging" / repo
-    generate_staging_bundle(profile_path, staging_dir, skill_root / "templates")
+    try:
+        repo = safe_repo_name(profile.get("repo"))
+        staging_dir = resolve_confined_child(out_root / "staging", repo)
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return False, None
+
+    generate_staging_bundle(
+        profile_path,
+        staging_dir,
+        skill_root / "templates",
+        merge_readme_path=merge_readme_path,
+    )
 
     ok, errors, warnings = verify_staging(staging_dir, profile_path)
     for w in warnings:
@@ -45,6 +62,7 @@ def main() -> int:
     parser.add_argument("--profiles-dir", help="Directory containing *.json profiles to process.")
     parser.add_argument("--out-root", default=".", help="Workspace root where staging/ and reports/ are written.")
     parser.add_argument("--report", help="Optional Markdown report path for staged audit scores.")
+    parser.add_argument("--merge-readme", help="Optional existing README.md to preserve when running single profile.")
     args = parser.parse_args()
 
     skill_root = Path(__file__).resolve().parents[1]
@@ -61,10 +79,16 @@ def main() -> int:
         print("FAIL: No profile JSON files found.", file=sys.stderr)
         return 1
 
+    merge_path = Path(args.merge_readme).resolve() if args.merge_readme else None
     results = []
     all_ok = True
     for p in profile_paths:
-        ok, res = run_for_profile(p, skill_root, out_root)
+        ok, res = run_for_profile(
+            p,
+            skill_root,
+            out_root,
+            merge_readme_path=merge_path if len(profile_paths) == 1 else None,
+        )
         if not ok:
             all_ok = False
         elif res is not None:

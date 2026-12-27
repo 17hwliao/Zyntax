@@ -198,6 +198,9 @@ foreach ($skill in $manifest.skills) {
             New-Item -ItemType Junction -Path $destination -Target $source | Out-Null
         } else {
             Copy-Item -LiteralPath $source -Destination $destination -Recurse
+            Get-ChildItem -LiteralPath $destination -Recurse -Force -ErrorAction SilentlyContinue | Where-Object {
+                ($_.PSIsContainer -and $_.Name -eq "__pycache__") -or (-not $_.PSIsContainer -and $_.Extension -eq ".pyc")
+            } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
             $rootLicense = Join-Path $repoRoot "LICENSE"
             if (Test-Path -LiteralPath $rootLicense -PathType Leaf) {
                 Copy-Item -LiteralPath $rootLicense -Destination (Join-Path $destination "LICENSE") -Force
@@ -206,13 +209,17 @@ foreach ($skill in $manifest.skills) {
 
         if ($Mode -eq "Copy" -and $Target -ne "Codex") {
             $hostRoot = Split-Path $skillsRootPath -Parent
+            $skillsForward = $skillsRootPath.Replace('\', '/')
+            $hostForward = $hostRoot.Replace('\', '/')
             $utf8 = New-Object System.Text.UTF8Encoding($false)
             Get-ChildItem -LiteralPath $destination -Recurse -File | Where-Object {
                 $_.Extension -in @(".md", ".py", ".yaml", ".json")
             } | ForEach-Object {
                 $text = [System.IO.File]::ReadAllText($_.FullName)
-                $text = $text.Replace('~/.codex', $hostRoot.Replace('\', '/'))
-                $text = $text.Replace('Path.home() / ".codex"', ('Path("' + $hostRoot.Replace('\', '/') + '")'))
+                $text = $text.Replace('~/.codex/skills', $skillsForward)
+                $text = $text.Replace('~/.codex', $hostForward)
+                $text = $text.Replace('Path.home() / ".codex" / "skills"', ('Path("' + $skillsForward + '")'))
+                $text = $text.Replace('Path.home() / ".codex"', ('Path("' + $hostForward + '")'))
                 [System.IO.File]::WriteAllText($_.FullName, $text, $utf8)
             }
         }

@@ -6,6 +6,7 @@
 - 集成 10 维度 100 分开源仓库门面体检、Pillow + 纯标准库兜底的 `1280×640` Social Preview 与 SVG 图标渲染、双语/FAQ/防裂图 README 生成、隐私脱敏 Issue 模板、防密钥泄漏可复现发布器 `release_guard.py` 及默认 Dry-Run 的本地 Staging 与 GitHub About 同步脚本。
 - 新增 `tests/test_repo_facade.py` 单元测试，覆盖端到端 100 分验收、纯标准库渲染兜底、黑帽/密钥泄漏阻断与自然语言自动路由（含误触防护与否定词拦截）。
 - 使用 `repo-facade` 完成 `Zyntax` 仓库自身门面升级：补齐 `docs/assets/social-preview.png`（1280×640）、`docs/assets/readme-mark.svg`、`.github/ISSUE_TEMPLATE/` 隐私脱敏表单、`tools/release_guard.py`，并将 `README.md` 升级至 100/100 标杆级（含 `raw.githubusercontent.com` 外链、FAQ 与 English Overview）。
+- 架构 Review 专项加固：抽出 `facade_rules.py` 单一规则源与 `repo_facade_hook.py` 独立路由（解除 `personal-frontend` 反向耦合）；为 `run_pipeline.py` 增加 `repo` 路径穿越防线；为 `apply_staging.ps1` 增加 `git` 退出码与分支名校验；为 `sync_github_about.ps1` / `apply_staging.ps1` 补齐 `-DryRun` 开关；为 `generate_facade.py` 新增 `--merge-readme` 非破坏性插槽合并；修复 `install.ps1` 自定义 `-SkillsRoot` 路径改写与 `__pycache__` 过滤；在 `validate.ps1` 接入 `Test-RepoFacade` 校验双份 `release_guard.py` 与 Schema 同步。
 
 ## 2026-12-26
 

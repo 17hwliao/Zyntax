@@ -147,6 +147,57 @@ function Test-VisualGateStarter {
     }
 }
 
+function Test-RepoFacade {
+    $facadeDir = Join-Path $repoRootPath 'skills/repo-facade'
+    if (-not (Test-Path -LiteralPath $facadeDir -PathType Container)) {
+        return
+    }
+    $schemaPath = Join-Path $facadeDir 'schemas/profile.schema.json'
+    if (-not (Test-Path -LiteralPath $schemaPath -PathType Leaf)) {
+        Add-ValidationError 'repo-facade: missing schemas/profile.schema.json.'
+    } else {
+        try {
+            $schema = Read-Utf8Text -Path $schemaPath | ConvertFrom-Json
+            if (-not $schema.required -or $schema.required.Count -lt 10) {
+                Add-ValidationError 'repo-facade: profile.schema.json required list looks incomplete.'
+            }
+        }
+        catch {
+            Add-ValidationError "repo-facade: invalid JSON in profile.schema.json: $_"
+        }
+    }
+
+    $tplGuard = Join-Path $facadeDir 'templates/release_guard.py'
+    $rootGuard = Join-Path $repoRootPath 'tools/release_guard.py'
+    if (-not (Test-Path -LiteralPath $tplGuard -PathType Leaf)) {
+        Add-ValidationError 'repo-facade: missing templates/release_guard.py.'
+    } elseif (Test-Path -LiteralPath $rootGuard -PathType Leaf) {
+        $tplNorm = (Read-Utf8Text -Path $tplGuard) -replace "`r`n", "`n"
+        $rootNorm = (Read-Utf8Text -Path $rootGuard) -replace "`r`n", "`n"
+        if ($tplNorm -cne $rootNorm) {
+            Add-ValidationError 'repo-facade: tools/release_guard.py drifted from skills/repo-facade/templates/release_guard.py.'
+        }
+    }
+
+    $requiredScripts = @(
+        'scripts/facade_rules.py',
+        'scripts/repo_facade_hook.py',
+        'scripts/audit_repo.py',
+        'scripts/render_assets.py',
+        'scripts/generate_facade.py',
+        'scripts/verify_facade.py',
+        'scripts/run_pipeline.py',
+        'scripts/apply_staging.ps1',
+        'scripts/sync_github_about.ps1'
+    )
+    foreach ($rel in $requiredScripts) {
+        $full = Join-Path $facadeDir $rel
+        if (-not (Test-Path -LiteralPath $full -PathType Leaf)) {
+            Add-ValidationError "repo-facade: missing required script $rel."
+        }
+    }
+}
+
 function Test-PathWithin {
     param(
         [Parameter(Mandatory = $true)][string]$Candidate,
@@ -352,6 +403,7 @@ Test-RuleIndex
 Test-SceneCommands
 Test-Evals
 Test-VisualGateStarter
+Test-RepoFacade
 
 if ($errors.Count -gt 0) {
     Write-Host "Zyntax validation failed:" -ForegroundColor Red

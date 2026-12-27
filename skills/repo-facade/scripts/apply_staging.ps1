@@ -19,11 +19,21 @@ param(
     [string]$Branch = "chore/repo-facade",
     [switch]$IncludeReadme,
     [switch]$AllowDirty,
+    [switch]$DryRun,
     [switch]$Apply
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+if ($DryRun -and $Apply) {
+    Write-Error "Cannot combine -DryRun and -Apply."
+    exit 1
+}
+if ([string]::IsNullOrWhiteSpace($Branch) -or $Branch.StartsWith("-") -or $Branch.Contains("..") -or $Branch -notmatch '^[A-Za-z0-9._/-]+$') {
+    Write-Error "Unsafe git branch name: $Branch"
+    exit 1
+}
 
 $stagingRoot = (Resolve-Path $Staging).Path
 $targetRoot = (Resolve-Path $TargetRepo).Path
@@ -64,16 +74,28 @@ if (-not $Apply) {
 }
 
 $status = git -C $targetRoot status --porcelain
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Failed to inspect git status in $targetRoot (exit $LASTEXITCODE)."
+    exit 4
+}
 if ($status -and -not $AllowDirty) {
     Write-Error "Target repository has uncommitted changes. Commit/stash first or pass -AllowDirty."
     exit 3
 }
 
 $branchExists = git -C $targetRoot branch --list $Branch
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Failed to list git branches in $targetRoot (exit $LASTEXITCODE)."
+    exit 4
+}
 if ($branchExists) {
     git -C $targetRoot checkout $Branch | Out-Null
 } else {
     git -C $targetRoot checkout -b $Branch | Out-Null
+}
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Failed to switch to branch '$Branch' in $targetRoot (exit $LASTEXITCODE). Aborting without copying files."
+    exit 5
 }
 
 foreach ($rel in $copyMap) {
