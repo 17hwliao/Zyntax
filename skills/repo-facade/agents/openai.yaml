@@ -1,0 +1,4 @@
+interface:
+  display_name: "开源仓库升级与产品级门面链路"
+  short_description: "提到“我的仓库升级 / 仓库门面 / GitHub SEO”时自动触发：100 分体检、1280x640 封面、双语 FAQ README、脱敏表单与防泄漏发布"
+  default_prompt: "用户要求做仓库升级或门面优化时，默认直接执行 repo-facade 6 阶段链路：先体检打分，再在本地 staging/<repo>/ 生成并通过全部门禁验收，未获授权不推送远端。"

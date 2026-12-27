@@ -17,6 +17,14 @@
       "version": "2.2.0",
       "license": "Apache-2.0",
       "role": "visual"
+    },
+    {
+      "name": "repo-facade",
+      "displayName": "开源仓库产品级门面与白帽 SEO 链路",
+      "path": "skills/repo-facade",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "role": "facade"
     }
   ]
 }

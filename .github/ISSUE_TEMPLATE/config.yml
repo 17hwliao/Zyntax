@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 文档与常见问题（FAQ）
+    url: https://github.com/17hwliao/Zyntax/blob/main/docs/workflow-and-scenes.md
+    about: 查看 Zyntax 工作流架构、多场景视觉配色拆解与仓库门面规范
+  - name: 获取最新稳定版本
+    url: https://github.com/17hwliao/Zyntax/releases/latest
+    about: 查看版本变更说明与 SHA-256 校验文件

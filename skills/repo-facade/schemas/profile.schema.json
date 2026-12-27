@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RepoFacadeProfile",
+  "description": "Declarative product-grade GitHub repository facade and white-hat SEO configuration.",
+  "type": "object",
+  "required": [
+    "owner",
+    "repo",
+    "default_branch",
+    "display_name",
+    "h1_title",
+    "tagline",
+    "description",
+    "license",
+    "theme",
+    "topics",
+    "lead_summary",
+    "cta_links",
+    "highlights",
+    "quick_start",
+    "faq",
+    "english_overview"
+  ],
+  "properties": {
+    "owner": { "type": "string", "minLength": 1 },
+    "repo": { "type": "string", "minLength": 1 },
+    "default_branch": { "type": "string", "default": "main" },
+    "display_name": { "type": "string", "minLength": 1 },
+    "h1_title": { "type": "string", "minLength": 6 },
+    "tagline": { "type": "string", "minLength": 6 },
+    "description": { "type": "string", "minLength": 20, "maxLength": 350 },
+    "homepage": { "type": "string" },
+    "license": { "type": "string", "default": "Apache-2.0" },
+    "version": { "type": "string", "default": "v1.0.0" },
+    "category": {
+      "type": "string",
+      "enum": ["desktop-app", "mobile-app", "userscript", "agent-skill", "backend-service", "cli-tui", "web-blog"]
+    },
+    "theme": {
+      "type": "object",
+      "required": ["preset", "accent", "mark_glyph"],
+      "properties": {
+        "preset": { "type": "string", "enum": ["emerald", "crimson-ink", "cobalt-tech", "amber-editorial"] },
+        "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "mark_glyph": { "type": "string", "maxLength": 4 }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 20,
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,48}[a-z0-9]$" }
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["alt", "src"],
+        "properties": {
+          "alt": { "type": "string" },
+          "src": { "type": "string" },
+          "href": { "type": "string" }
+        }
+      }
+    },
+    "lead_summary": { "type": "string", "minLength": 40 },
+    "boundary_notice": { "type": "string" },
+    "cta_links": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["label", "href"],
+        "properties": {
+          "label": { "type": "string" },
+          "href": { "type": "string" },
+          "primary": { "type": "boolean" }
+        }
+      }
+    },
+    "social_preview": {
+      "type": "object",
+      "properties": {
+        "eyebrow": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "pills": { "type": "array", "items": { "type": "string" }, "maxItems": 5 },
+        "cards": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["label", "value"],
+            "properties": {
+              "label": { "type": "string" },
+              "value": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "visual_gallery": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["caption", "repo_path", "alt"],
+        "properties": {
+          "caption": { "type": "string" },
+          "repo_path": { "type": "string" },
+          "alt": { "type": "string" }
+        }
+      }
+    },
+    "highlights": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["scenario", "capability"],
+        "properties": {
+          "scenario": { "type": "string" },
+          "capability": { "type": "string" }
+        }
+      }
+    },
+    "quick_start": {
+      "type": "object",
+      "required": ["intro", "commands"],
+      "properties": {
+        "intro": { "type": "string" },
+        "shell": { "type": "string", "default": "bash" },
+        "commands": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "security_boundaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "evidence", "fallback"],
+        "properties": {
+          "stage": { "type": "string" },
+          "evidence": { "type": "string" },
+          "fallback": { "type": "string" }
+        }
+      }
+    },
+    "faq": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["question", "answer"],
+        "properties": {
+          "question": { "type": "string" },
+          "answer": { "type": "string" }
+        }
+      }
+    },
+    "english_overview": { "type": "string", "minLength": 80 },
+    "issue_template": {
+      "type": "object",
+      "properties": {
+        "component_label": { "type": "string" },
+        "component_options": { "type": "array", "items": { "type": "string" } },
+        "env_placeholder": { "type": "string" },
+        "docs_url": { "type": "string" },
+        "docs_about": { "type": "string" }
+      }
+    }
+  }
+}

@@ -250,6 +250,7 @@ def handle_event(
     if fallback is None:
         return None
     fallback.SKILL_FILE = host_root / "skills" / "personal-frontend" / "SKILL.md"
+    fallback.REPO_FACADE_SKILL_FILE = host_root / "skills" / "repo-facade" / "SKILL.md"
     fallback.STATE_DIR = effective_state_dir
     import contextlib
     import io

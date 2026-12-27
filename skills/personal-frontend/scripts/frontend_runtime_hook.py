@@ -13,6 +13,7 @@ from pathlib import Path
 
 
 SKILL_FILE = Path.home() / ".codex" / "skills" / "personal-frontend" / "SKILL.md"
+REPO_FACADE_SKILL_FILE = Path.home() / ".codex" / "skills" / "repo-facade" / "SKILL.md"
 STATE_DIR = Path.home() / ".codex" / "state" / "personal-frontend-runtime"
 ARM_TTL_SECONDS = 12 * 60 * 60
 
@@ -26,6 +27,26 @@ NEGATED_SKILL = re.compile(
     r"(?:不要(?:使用|调用|启用)?|无需|不用|不使用|不启用|禁止|别(?:再)?使用|"
     r"not\s+use|don't\s+use|do\s+not\s+use|without\s+using)\s*"
     r"(?:\$)?personal-frontend\b",
+    re.IGNORECASE,
+)
+
+EXPLICIT_REPO_FACADE = re.compile(
+    r"(?:(?<![\w./\\-])\$repo-facade\b|"
+    r"(?:使用|调用|加载|应用|启用|按照|走|use|load|apply|invoke)\s+(?:\$)?repo-facade\b)",
+    re.IGNORECASE,
+)
+NEGATED_REPO_FACADE = re.compile(
+    r"(?:不要(?:使用|调用|启用|走)?|无需|不用|不使用|不启用|禁止|别(?:再)?使用|"
+    r"not\s+use|don't\s+use|do\s+not\s+use|without\s+using)\s*"
+    r"(?:(?:\$)?repo-facade\b|仓库门面(?:链路)?|门面升级(?:链路)?)",
+    re.IGNORECASE,
+)
+REPO_FACADE_TERMS = re.compile(
+    r"(?:(?:我的)?(?:全部|所有|当前|这个|开源|github\s*)?仓库(?:的)?(?:门面)?升级|"
+    r"升级(?:我的)?(?:全部|所有|当前|这个|开源|github\s*)?仓库|"
+    r"(?:开源|github|项目|代码)?仓库(?:的)?(?:产品级)?(?:门面|包装|美化|体检|seo)|"
+    r"(?:产品级|开源)?门面(?:升级|改造|体检|链路|优化)|"
+    r"\b(?:github\s*seo|repo(?:sitory)?\s*(?:facade|upgrade|polish|seo)|social\s*preview)\b)",
     re.IGNORECASE,
 )
 
@@ -165,6 +186,30 @@ def arm(session_id: str, cwd: str) -> None:
         pass
 
 
+def disarm(session_id: str) -> None:
+    if not session_id:
+        return
+    try:
+        path = state_file(session_id)
+        if path.exists():
+            path.unlink()
+    except OSError:
+        pass
+
+
+def build_repo_facade_context() -> str:
+    skill = str(REPO_FACADE_SKILL_FILE)
+    checklist = str(REPO_FACADE_SKILL_FILE.parent / "references" / "facade-checklist.md")
+    pipeline = str(REPO_FACADE_SKILL_FILE.parent / "scripts" / "run_pipeline.py")
+    return (
+        "【repo-facade 自动门面升级链路】"
+        f"检测到仓库升级/门面需求，默认直接执行 `{skill}` 与 `{checklist}`（无需斜杠命令）。\n"
+        f"执行步骤：1) 用 `audit_repo.py` 做 10 维度 100 分体检；2) 通过 `{pipeline}` 在本地 `staging/<repo>/` 生成 README（含 raw 外链、FAQ、English Overview）、1280×640 Social Preview、SVG 图标、脱敏 Issue 模板、防密钥泄漏 `release_guard.py` 与 `ABOUT_METADATA.json` 并过 `verify_facade.py` 门禁；"
+        "3) `apply_staging.ps1` / `sync_github_about.ps1` 默认 Dry-Run，确认后再写入目标分支或远端。\n"
+        "红线：严禁黑帽 SEO 隐藏文本、严禁泄漏密钥、未获授权严禁推送远端，且显式禁用 `personal-frontend` 个人漫画视觉覆盖。"
+    )
+
+
 def build_context() -> str:
     skill = str(SKILL_FILE)
     return (
@@ -188,10 +233,25 @@ def main() -> int:
         return 0
 
     prompt = event_prompt(event)
-    if NEGATED_SKILL.search(prompt):
-        return 0
     cwd = str(event.get("cwd") or Path.cwd())
     session_id = str(event.get("session_id") or "")
+
+    wants_repo_facade = bool(
+        EXPLICIT_REPO_FACADE.search(prompt) or REPO_FACADE_TERMS.search(prompt)
+    ) and not bool(NEGATED_REPO_FACADE.search(prompt))
+    if wants_repo_facade:
+        disarm(session_id)
+        result = {
+            "hookSpecificOutput": {
+                "hookEventName": "UserPromptSubmit",
+                "additionalContext": build_repo_facade_context(),
+            }
+        }
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
+
+    if NEGATED_SKILL.search(prompt):
+        return 0
 
     explicit = bool(EXPLICIT_SKILL.search(prompt) or SKILL_USE.search(prompt))
     explicit = explicit and not bool(NEGATED_SKILL.search(prompt))

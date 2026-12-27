@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27
+
+- 新增第三个核心 Skill [`repo-facade`](skills/repo-facade/SKILL.md) `1.0.0`（自然语言默认自动触发，无需斜杠命令）：当用户提到“我的仓库升级”、“仓库升级”、“升级仓库”、“做仓库门面”或“GitHub SEO”时，由 Skill 发现与 `UserPromptSubmit` 运行时 Hook 自动路由到 6 阶段门面链路并显式抑制 `personal-frontend` 漫画视觉。
+- 集成 10 维度 100 分开源仓库门面体检、Pillow + 纯标准库兜底的 `1280×640` Social Preview 与 SVG 图标渲染、双语/FAQ/防裂图 README 生成、隐私脱敏 Issue 模板、防密钥泄漏可复现发布器 `release_guard.py` 及默认 Dry-Run 的本地 Staging 与 GitHub About 同步脚本。
+- 新增 `tests/test_repo_facade.py` 单元测试，覆盖端到端 100 分验收、纯标准库渲染兜底、黑帽/密钥泄漏阻断与自然语言自动路由（含误触防护与否定词拦截）。
+- 使用 `repo-facade` 完成 `Zyntax` 仓库自身门面升级：补齐 `docs/assets/social-preview.png`（1280×640）、`docs/assets/readme-mark.svg`、`.github/ISSUE_TEMPLATE/` 隐私脱敏表单、`tools/release_guard.py`，并将 `README.md` 升级至 100/100 标杆级（含 `raw.githubusercontent.com` 外链、FAQ 与 English Overview）。
+
 ## 2026-12-26
 
 - 新增默认 starter-pop-zine 与 folded-frame.js，支持四场景配色、像素安全盒、本地图片预览与撤销。双样板分别执行五项门禁。
