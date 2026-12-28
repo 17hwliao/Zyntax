@@ -263,7 +263,7 @@ SHELL = shutil.which('pwsh') or shutil.which('powershell')
 class CommandInstallerTests(unittest.TestCase):
     def test_install_commands_custom_host_and_backup(self):
         with tempfile.TemporaryDirectory() as tmp:
-            host_root = Path(tmp) / 'custom-host'
+            host_root = Path(tmp).resolve() / 'custom-host'
             skills_root = host_root / 'my-custom-skills'
             base_cmd = [
                 SHELL, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
@@ -271,8 +271,8 @@ class CommandInstallerTests(unittest.TestCase):
                 '-Target', 'Custom', '-SkillsRoot', str(skills_root),
                 '-Mode', 'Copy', '-InstallCommands',
             ]
-            first = subprocess.run(base_cmd, capture_output=True, text=True, timeout=60)
-            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+            first = subprocess.run(base_cmd, capture_output=True, encoding='utf-8', errors='replace', timeout=60)
+            self.assertEqual(first.returncode, 0, (first.stdout or '') + (first.stderr or ''))
             cmd_dir = host_root / 'commands'
             installed = sorted(p.name for p in cmd_dir.glob('fe-*.md'))
             self.assertEqual(len(installed), 7)
@@ -281,13 +281,13 @@ class CommandInstallerTests(unittest.TestCase):
             self.assertIn(skills_root.as_posix() + '/frontend-core/SKILL.md', fe_perf)
 
             # Without -BackupExisting must refuse to overwrite
-            second = subprocess.run(base_cmd, capture_output=True, text=True, timeout=60)
+            second = subprocess.run(base_cmd, capture_output=True, encoding='utf-8', errors='replace', timeout=60)
             self.assertNotEqual(second.returncode, 0)
 
             # With -BackupExisting succeeds and creates backup
-            third = subprocess.run(base_cmd + ['-BackupExisting'], capture_output=True, text=True, timeout=60)
-            self.assertEqual(third.returncode, 0, third.stdout + third.stderr)
-            self.assertIn('Commands: installed 7, skipped 0.', third.stdout)
+            third = subprocess.run(base_cmd + ['-BackupExisting'], capture_output=True, encoding='utf-8', errors='replace', timeout=60)
+            self.assertEqual(third.returncode, 0, (third.stdout or '') + (third.stderr or ''))
+            self.assertIn('Commands: installed 7, skipped 0.', third.stdout or '')
 
 
 if __name__ == '__main__':

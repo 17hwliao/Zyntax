@@ -332,12 +332,12 @@ class RepoFacadeSkillTests(unittest.TestCase):
             meta_json = str(staging_dir / "ABOUT_METADATA.json")
             dry = subprocess.run(
                 [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", sync_script, "-Metadata", meta_json, "-DryRun"],
-                capture_output=True, text=True, timeout=30,
+                capture_output=True, encoding="utf-8", errors="replace", timeout=30,
             )
-            self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
+            self.assertEqual(dry.returncode, 0, (dry.stdout or "") + (dry.stderr or ""))
             conflict = subprocess.run(
                 [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", sync_script, "-Metadata", meta_json, "-DryRun", "-Apply"],
-                capture_output=True, text=True, timeout=30,
+                capture_output=True, encoding="utf-8", errors="replace", timeout=30,
             )
             self.assertNotEqual(conflict.returncode, 0)
 
@@ -348,7 +348,7 @@ class RepoFacadeSkillTests(unittest.TestCase):
             bad_branch = subprocess.run(
                 [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", apply_script,
                  "-Staging", str(staging_dir), "-TargetRepo", str(fake_repo), "-Branch", "../evil", "-DryRun"],
-                capture_output=True, text=True, timeout=30,
+                capture_output=True, encoding="utf-8", errors="replace", timeout=30,
             )
             self.assertNotEqual(bad_branch.returncode, 0)
 
@@ -356,7 +356,7 @@ class RepoFacadeSkillTests(unittest.TestCase):
             failed_git = subprocess.run(
                 [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", apply_script,
                  "-Staging", str(staging_dir), "-TargetRepo", str(fake_repo), "-Apply"],
-                capture_output=True, text=True, timeout=30,
+                capture_output=True, encoding="utf-8", errors="replace", timeout=30,
             )
             self.assertNotEqual(failed_git.returncode, 0)
             self.assertFalse((fake_repo / "tools" / "release_guard.py").exists())
@@ -364,7 +364,7 @@ class RepoFacadeSkillTests(unittest.TestCase):
     @unittest.skipUnless(SHELL, "PowerShell is required for install.ps1 tests")
     def test_install_ps1_custom_skills_root_rewrites_skill_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            host_root = Path(tmp) / "custom-host"
+            host_root = Path(tmp).resolve() / "custom-host"
             skills_root = host_root / "custom-skills"
             proc = subprocess.run(
                 [
@@ -372,9 +372,9 @@ class RepoFacadeSkillTests(unittest.TestCase):
                     str(REPO_ROOT / "scripts" / "install.ps1"),
                     "-Target", "Custom", "-SkillsRoot", str(skills_root), "-Mode", "Copy",
                 ],
-                capture_output=True, text=True, timeout=60,
+                capture_output=True, encoding="utf-8", errors="replace", timeout=60,
             )
-            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertEqual(proc.returncode, 0, (proc.stdout or "") + (proc.stderr or ""))
             rf_hook = (skills_root / "repo-facade" / "scripts" / "repo_facade_hook.py").read_text(encoding="utf-8")
             self.assertIn(f'Path("{skills_root.as_posix()}")', rf_hook)
             self.assertNotIn(".codex", rf_hook)
